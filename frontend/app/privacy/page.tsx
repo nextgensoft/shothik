@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -8,10 +7,8 @@ import {
   EyeOff,
   Database,
   Key,
-  Server,
   ArrowLeft,
   CheckCircle2,
-  Cpu,
   Fingerprint,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -33,7 +30,7 @@ export default function PrivacyPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
         
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">
@@ -51,23 +48,10 @@ export default function PrivacyPage() {
         </div>
 
         {/* Hero Section */}
-        <div className="rounded-2xl sm:rounded-3xl bg-[#0B0F17] bg-linear-to-br from-emerald-950 via-slate-900 to-[#0B0F17] text-white p-6 sm:p-12 border border-emerald-500/20 shadow-2xl relative overflow-hidden space-y-4">
-          <div className="absolute right-0 top-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="flex items-center gap-3 text-emerald-400 font-mono text-xs sm:text-sm uppercase tracking-widest font-bold">
-            <EyeOff className="w-5 h-5 text-emerald-400" />
-            <span>{lang === 'bn' ? 'শতভাগ বেনামী ও ক্রিপ্টোগ্রাফিক সুরক্ষা' : 'Mathematical Privacy Architecture'}</span>
+        <div className="pageIntro banner">
+            <h1>{lang === 'bn' ? 'গোপনীয়তা ও তথ্য সুরক্ষা' : 'Privacy and data protection'}</h1>
+            <p>{lang === 'bn' ? 'অভিযোগ জমা দেওয়ার আগে জেনে নিন কোন তথ্য প্রকাশিত হয় এবং কীভাবে নিজের পরিচয় গোপন রাখতে পারেন।' : 'Before submitting a report, learn what becomes public and how to avoid identifying yourself.'}</p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-siliguri max-w-4xl leading-tight">
-            {lang === 'bn'
-              ? 'আপনার পরিচয় সম্পূর্ণ গোপন: আমাদের ডেটাবেস ও নিরাপত্তা নীতি'
-              : 'Zero-Knowledge Privacy & Whistleblower Data Protection'}
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed font-sans">
-            {lang === 'bn'
-              ? 'সঠিক প্ল্যাটফর্মে আমরা বিশ্বাস করি নাগরিকের জীবনের নিরাপত্তা সবচেয়ে অগ্রাধিকারযোগ্য। আপনি যখন কোনো অনিয়মের তথ্য দেন, প্রযুক্তিগতভাবে আপনার পরিচয় বের করা অসম্ভব করার জন্যই আর্কিটেকচারটি তৈরি।'
-              : 'At Shothik, whistleblower protection is engineered by design. We mathematically ensure that no digital footprint or personally identifiable information (PII) can ever be linked to an incident report.'}
-          </p>
-        </div>
 
         {/* 4 Pillars of Zero-Knowledge Shield */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -20,7 +20,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       primary:
         'bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 shadow-sm border border-slate-700/50 dark:border-white/20',
       signal:
-        'bg-red-600 text-white hover:bg-red-500 active:bg-red-700 shadow-md shadow-red-950/40 border border-red-500/40 hover:shadow-red-500/20',
+        'bg-emerald-800 text-white hover:bg-emerald-900 active:bg-emerald-950 shadow-sm',
       secondary:
         'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:bg-slate-800 dark:border dark:border-white/10',
       outline:

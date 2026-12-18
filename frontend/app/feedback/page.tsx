@@ -6,13 +6,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   MessageSquareHeart,
   Star,
-  Sparkles,
   Send,
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
   User,
-  Tag,
   ThumbsUp,
   MessageCircle,
 } from 'lucide-react';
@@ -54,7 +52,7 @@ export default function FeedbackPage() {
       setRating(5);
       queryClient.invalidateQueries({ queryKey: ['approved-feedbacks'] });
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMessage(err.message || 'মতামত পাঠাতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
     },
   });
@@ -118,7 +116,7 @@ export default function FeedbackPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
         
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">
@@ -136,19 +134,10 @@ export default function FeedbackPage() {
         </div>
 
         {/* Hero Section */}
-        <div className="rounded-2xl sm:rounded-3xl bg-[#0B0F17] bg-linear-to-br from-rose-950 via-slate-900 to-[#0B0F17] text-white p-6 sm:p-12 border border-rose-500/20 shadow-2xl relative overflow-hidden space-y-4">
-          <div className="absolute right-0 top-0 w-96 h-96 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="flex items-center gap-3 text-rose-400 font-mono text-xs sm:text-sm uppercase tracking-widest font-bold">
-            <Sparkles className="w-5 h-5 text-rose-400" />
-            <span>{lang === 'bn' ? 'নাগরিক অংশগ্রহণ ও প্রতিক্রিয়া' : 'Citizen Participation & Feedback'}</span>
+        <div className="pageIntro banner">
+            <h1>{lang === 'bn' ? 'আপনার মতামত' : 'Share feedback'}</h1>
+            <p>{lang === 'bn' ? 'সঠিক ব্যবহারের অভিজ্ঞতা কেমন ছিল? কীভাবে আরও ভালো করতে পারি জানান।' : 'How was your experience with Shothik? Tell us what worked and what we could improve.'}</p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-siliguri max-w-4xl leading-tight">
-            {t.feedbackTitle}
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed font-sans">
-            {t.feedbackSubtitle}
-          </p>
-        </div>
 
         {/* Feedback Section (Form + Approved Feedbacks) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

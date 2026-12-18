@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
   BarChart3,
-  TrendingUp,
   MapPin,
   Banknote,
   Scale,
@@ -13,23 +12,14 @@ import {
   PieChart,
   Download,
   Search,
-  Filter,
-  ArrowUpDown,
   ChevronRight,
   Flame,
   ShieldCheck,
   Globe2,
-  Layers,
-  ArrowUpRight,
   Plus,
   Radio,
   FileSpreadsheet,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
-  Clock,
   Sparkles,
-  ChevronDown,
 } from 'lucide-react';
 import { BANGLADESH_DISTRICTS } from '@/lib/bangladesh-geo';
 import { useI18n } from '@/lib/i18n';
@@ -38,10 +28,9 @@ import { Header } from '@/components/common/Header';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
 import { BottomNav } from '@/components/common/BottomNav';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 
 export default function NationalStatisticsPage() {
-  const { lang, t, toBanglaNumber } = useI18n();
+  const { lang, toBanglaNumber } = useI18n();
 
   // ── Navigation & Filter State ──
   const [activeTab, setActiveTab] = useState<'executive' | 'divisions' | 'districts' | 'departments' | 'loss-types'>('executive');
@@ -51,21 +40,21 @@ export default function NationalStatisticsPage() {
   const [deptSortBy, setDeptSortBy] = useState<'bribe' | 'count' | 'avg'>('bribe');
 
   // ── Fetch Financial & Aggregate Stats ──
-  const { data: financialStats, isLoading: loadingStats } = useQuery({
+  const { data: financialStats } = useQuery({
     queryKey: ['national-statistics-financial'],
     queryFn: () => api.getFinancialStats(),
     staleTime: 5 * 60 * 1000,
   });
 
   // ── Fetch Heatmap Geospatial Data ──
-  const { data: heatmapData, isLoading: loadingHeatmap } = useQuery({
+  const { data: heatmapData } = useQuery({
     queryKey: ['national-statistics-heatmap'],
     queryFn: () => api.getHeatmap(),
     staleTime: 5 * 60 * 1000,
   });
 
   // ── Macro Calculations ──
-  const macro = financialStats?.macro || {
+  const macro = useMemo(() => financialStats?.macro || {
     totalReports: 0,
     totalBribeAmount: 0,
     avgBribeAmount: 0,
@@ -73,10 +62,10 @@ export default function NationalStatisticsPage() {
     reportCountWithBribe: 0,
     bribePercentageOfReports: 0,
     byLossType: [],
-  };
+  }, [financialStats]);
 
   const totalReportsCount = heatmapData?.meta?.totalReports || macro.totalReports || 0;
-  const activeUpazilasCount = heatmapData?.meta?.activeUpazilas || 64;
+  const activeUpazilasCount = heatmapData?.points.filter(p => p.reportCount > 0).length ?? "—";
 
   // ── Map Aggregated Stats per District ──
   const districtStatsMap = useMemo(() => {
@@ -254,39 +243,17 @@ export default function NationalStatisticsPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
         {/* ── Section 1: Hero & Macro Accountability Strip ── */}
         <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#131929] dark:bg-linear-to-b dark:from-[#131929] dark:to-[#0B0F17] border border-slate-200 dark:border-white/10 p-6 sm:p-10 shadow-sm dark:shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 dark:bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
             <div className="max-w-2xl space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono font-bold bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 dark:border-emerald-500/30">
-                <BarChart3 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>
-                  {lang === 'bn'
-                    ? 'জাতীয় দুর্নীতি, ঘুষ ও নাগরিক অভিযোগ উন্মুক্ত পরিসংখ্যান খতিয়ান'
-                    : 'National Corruption Statistics & Financial Accountability Ledger'}
-                </span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                {lang === 'bn' ? (
-                  <>
-                    স্বচ্ছতার পূর্ণ খতিয়ান: <span className="text-emerald-600 dark:text-emerald-400">উপাত্ত ও চার্ট বিশ্লেষণে</span> সত্য জানুন
-                  </>
-                ) : (
-                  <>
-                    Open Data & Analytics: <span className="text-emerald-600 dark:text-emerald-400">Institutional Extortion Forensics</span>
-                  </>
-                )}
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'সারাদেশের ৮ বিভাগ, ৬৪ জেলা এবং প্রধান সরকারি দপ্তরসমূহে দুর্নীতির মাত্রা, নাগরিক ভোগান্তি ও আর্থিক ক্ষয়ক্ষতির সম্পূর্ণ রিয়েল-টাইম উন্মুক্ত উপাত্ত খতিয়ান। চার্ট, গ্রাফ ও পূর্ণাঙ্গ টেবিল সম্বলিত নিরপেক্ষ নাগরিক প্ল্যাটফর্ম।'
-                  : 'Real-time open statistics on institutional bribery, territorial corruption densities, and public sector extortion across all 8 divisions, 64 districts, and key government departments.'}
-              </p>
+              <div className="pageIntro compact">
+            <h1>{lang === 'bn' ? 'অভিযোগের পরিসংখ্যান' : 'Reports in numbers'}</h1>
+            <p>{lang === 'bn' ? 'এলাকা ও সরকারি দপ্তর অনুযায়ী অভিযোগের সংখ্যা ও ঘুষের পরিমাণ তুলনা করুন।' : 'Compare the number of reports and reported bribe amounts by region and government office.'}</p>
+          </div>
             </div>
 
             {/* Quick Export & Actions Strip */}
@@ -871,7 +838,7 @@ export default function NationalStatisticsPage() {
                   aria-label={lang === 'bn' ? 'জেলা ক্রমানুসারে সাজান' : 'Sort Districts'}
                   title={lang === 'bn' ? 'জেলা ক্রমানুসারে সাজান' : 'Sort Districts'}
                   value={districtSortBy}
-                  onChange={(e) => setDistrictSortBy(e.target.value as any)}
+                  onChange={(e) => setDistrictSortBy(e.target.value as typeof districtSortBy)}
                   className="px-3.5 py-2.5 text-sm sm:text-base rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none font-mono cursor-pointer"
                 >
                   <option value="bribe">{lang === 'bn' ? 'সর্বোচ্চ ঘুষ (টাকা)' : 'Sort by Bribery'}</option>
@@ -995,7 +962,7 @@ export default function NationalStatisticsPage() {
                 aria-label={lang === 'bn' ? 'দপ্তর ক্রমানুসারে সাজান' : 'Sort Departments'}
                 title={lang === 'bn' ? 'দপ্তর ক্রমানুসারে সাজান' : 'Sort Departments'}
                 value={deptSortBy}
-                onChange={(e) => setDeptSortBy(e.target.value as any)}
+                onChange={(e) => setDeptSortBy(e.target.value as typeof deptSortBy)}
                 className="px-3.5 py-2.5 text-sm sm:text-base rounded-xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono cursor-pointer"
               >
                 <option value="bribe">{lang === 'bn' ? 'মোট ঘুষ (টাকা)' : 'Sort by Total Bribery'}</option>

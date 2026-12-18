@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -8,33 +8,16 @@ import {
   ShieldCheck,
   MapPin,
   TrendingUp,
-  Radio,
   Search,
-  Filter,
-  ArrowUpRight,
   Plus,
-  AlertTriangle,
-  Building2,
-  Calendar,
-  Activity,
-  Layers,
   ChevronRight,
-  BarChart3,
   Globe2,
-  Sparkles,
-  RotateCcw,
-  CheckCircle2,
   Clock,
-  ChevronDown,
   Banknote,
-  Coins,
   Scale,
   PieChart,
-  ShieldAlert,
-  ArrowDownRight,
-  FileSpreadsheet,
 } from 'lucide-react';
-import { BANGLADESH_DISTRICTS, DistrictGeo } from '@/lib/bangladesh-geo';
+import { BANGLADESH_DISTRICTS } from '@/lib/bangladesh-geo';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { Header } from '@/components/common/Header';
@@ -42,33 +25,21 @@ import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
 import { BottomNav } from '@/components/common/BottomNav';
 import { BangladeshMap } from '@/components/map/BangladeshMap';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { formatIncidentDateTime } from '@/lib/date-utils';
 
 export default function HeatmapObservatoryPage() {
-  const { lang, t, toBanglaNumber } = useI18n();
+  const { lang, toBanglaNumber } = useI18n();
   const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
-  const [selectedDeptId, setSelectedDeptId] = useState<string | undefined>(undefined);
   const [districtSearch, setDistrictSearch] = useState('');
-  const [timeframe, setTimeframe] = useState<'all' | 'month' | 'week'>('all');
   const [activeViewTab, setActiveViewTab] = useState<'map' | 'extortion-barometer' | 'divisions'>('map');
 
-  // Fetch departments for sector filtering
-  const { data: departments } = useQuery({
-    queryKey: ['departments'],
-    queryFn: () => api.getDepartments(),
-    staleTime: 5 * 60 * 1000,
-  });
-
-  // Fetch heatmap metrics (real-time updates)
-  const { data: heatmapData, isLoading: loadingHeatmap } = useQuery({
-    queryKey: ['heatmap', selectedDeptId],
-    queryFn: () => api.getHeatmap(selectedDeptId),
+  const { data: heatmapData } = useQuery({
+    queryKey: ['heatmap', undefined],
+    queryFn: () => api.getHeatmap(undefined),
     staleTime: 5 * 60 * 1000,
   });
 
   // Fetch comprehensive financial stats
-  const { data: financialStats, isLoading: loadingStats } = useQuery({
+  const { data: financialStats } = useQuery({
     queryKey: ['financial-stats'],
     queryFn: () => api.getFinancialStats(),
     staleTime: 5 * 60 * 1000,
@@ -76,11 +47,10 @@ export default function HeatmapObservatoryPage() {
 
   // Fetch reports for district dossier if district is selected
   const { data: reportsData, isLoading: loadingReports } = useQuery({
-    queryKey: ['district-reports', selectedDistrict, selectedDeptId],
+    queryKey: ['district-reports', selectedDistrict, undefined],
     queryFn: () =>
       api.getReports({
         limit: 20,
-        departmentId: selectedDeptId,
       }),
     staleTime: 5 * 60 * 1000,
   });
@@ -174,26 +144,9 @@ export default function HeatmapObservatoryPage() {
     return reportsData.items.filter((r) => {
       const dist = r.district || r.upazila?.district;
       const distNameEn = (dist?.nameEn || '').toLowerCase();
-      return distNameEn === target || distNameEn.includes(target) || target.includes(distNameEn);
+      return distNameEn === target || distNameEn.includes(target) || (distNameEn && target.includes(distNameEn));
     });
   }, [reportsData, activeDistrictData]);
-
-  // National Hotspot Rankings (Top 6 most severe districts by count)
-  const rankedHotspots = useMemo(() => {
-    const list = BANGLADESH_DISTRICTS.map((d) => {
-      const stats = districtStatsMap.get(d.id);
-      return {
-        ...d,
-        count: stats?.count || 0,
-        totalBribe: stats?.totalBribe || 0,
-        topDeptEn: stats?.topDeptEn || 'Administration',
-        topDeptBn: stats?.topDeptBn || 'প্রশাসন',
-      };
-    });
-
-    list.sort((a, b) => b.count - a.count);
-    return list.slice(0, 6);
-  }, [districtStatsMap]);
 
   // Division Aggregates
   const divisionStats = useMemo(() => {
@@ -243,7 +196,6 @@ export default function HeatmapObservatoryPage() {
   }, [districtSearch]);
 
   const totalReportsCount = heatmapData?.meta?.totalReports || financialStats?.macro?.totalReports || 0;
-  const activeUpazilasCount = heatmapData?.meta?.activeUpazilas || 64;
 
   const macroTotalBribe = financialStats?.macro?.totalBribeAmount || 0;
   const macroAvgBribe = financialStats?.macro?.avgBribeAmount || 0;
@@ -301,37 +253,17 @@ export default function HeatmapObservatoryPage() {
       <Header />
 
       {/* ── Main Container (Fluid Full Screen with Ultra-wide Optimization) ── */}
-      <main className="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
         {/* ── Hero & Platform Stats Ledger (Includes Macro Financial Extortion Metrics) ── */}
         <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#131929] dark:bg-linear-to-b dark:from-[#131929] dark:to-[#0B0F17] border border-slate-200 dark:border-white/10 p-6 sm:p-8 shadow-sm dark:shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-red-500/5 dark:bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="max-w-2xl space-y-3.5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono font-semibold bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/20 dark:border-red-500/30">
-                <MapPin className="w-4 h-4 text-red-500" />
-                <span>
-                  {lang === 'bn'
-                    ? '৬৪ জেলার রিয়েল-টাইম দুর্নীতি ও আর্থিক চাঁদাবাজি মানচিত্র'
-                    : '64-District Real-Time Territorial & Financial Corruption Observatory'}
-                </span>
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                {lang === 'bn' ? (
-                  <>
-                    সারাদেশের দুর্নীতির মানচিত্র, <span className="text-red-600 dark:text-red-500">কারা কত হাতিয়ে নিচ্ছে</span> জানুন
-                  </>
-                ) : (
-                  <>
-                    National Corruption Heatmap: <span className="text-red-600 dark:text-red-500">Forensic Extortion Radar</span>
-                  </>
-                )}
-              </h1>
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'কোন সরকারি দপ্তরে এবং কোন জেলায় নাগরিকরা কত টাকার ঘুষ ও চাঁদাবাজির শিকার হচ্ছেন—তার প্রত্যক্ষ আর্থিক ও ভৌগোলিক খতিয়ান। শতভাগ সত্য, নিরপেক্ষ ও আইপি-বিহীন নাগরিক নজরদারি।'
-                  : 'Track documented bribery sums, department extortion rankings, and territorial blackspots across Bangladesh. Transparent, citizen-verified, zero-IP logging forensic intelligence.'}
-              </p>
+              <div className="pageIntro compact">
+            <h1>{lang === 'bn' ? 'অভিযোগের মানচিত্র' : 'Reports across Bangladesh'}</h1>
+            <p>{lang === 'bn' ? 'মানচিত্রে একটি জেলা বেছে নিয়ে সেখানকার অভিযোগ ও ঘুষের পরিমাণ দেখুন।' : 'Choose a district to explore local reports and reported bribe amounts.'}</p>
+          </div>
             </div>
 
             {/* Quick Financial & Operational Stats Strip */}
@@ -453,7 +385,6 @@ export default function HeatmapObservatoryPage() {
               <BangladeshMap
                 selectedDistrict={selectedDistrict}
                 onSelectDistrict={setSelectedDistrict}
-                selectedDepartmentId={selectedDeptId}
               />
             </section>
 

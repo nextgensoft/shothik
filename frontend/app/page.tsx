@@ -1,26 +1,27 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import {
   Flame,
-  Radio,
-  FileCheck,
+  FileText,
+  MapPin,
+  Landmark,
+  ArrowUpRight,
   AlertTriangle,
   Plus,
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
-  TrendingUp,
   Sparkles,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { Header } from '@/components/common/Header';
 import { BottomNav } from '@/components/common/BottomNav';
-import { LiveTicker } from '@/components/common/LiveTicker';
+
 import { ReportCard } from '@/components/feed/ReportCard';
 import { FeedFilters, FeedFilterState } from '@/components/feed/FeedFilters';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/Sheet';
@@ -79,7 +80,7 @@ export default function HomePage() {
   };
 
   // Query reports from backend (real-time updates pushed via SSE with zero idle polling)
-  const { data: reportsData, isLoading: loadingReports } = useQuery({
+  const { data: reportsData, isLoading: loadingReports, isError, refetch } = useQuery({
     queryKey: ['reports', page, filters, selectedDistrict],
     queryFn: () =>
       api.getReports({
@@ -95,8 +96,8 @@ export default function HomePage() {
 
   // Query Heatmap stats (shared with BangladeshMap component)
   const { data: heatmapData } = useQuery({
-    queryKey: ['heatmap', filters.departmentId],
-    queryFn: () => api.getHeatmap(filters.departmentId),
+    queryKey: ['heatmap', undefined],
+    queryFn: () => api.getHeatmap(),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -114,7 +115,7 @@ export default function HomePage() {
         return (
           distNameEn === target ||
           distNameEn.includes(target) ||
-          target.includes(distNameEn) ||
+          (distNameEn && target.includes(distNameEn)) ||
           distNameBn.includes(selectedDistrict)
         );
       });
@@ -145,99 +146,38 @@ export default function HomePage() {
     return items;
   }, [reportsData, selectedDistrict, filters.search]);
 
-  const totalReportsCount = heatmapData?.meta?.totalReports || reportsData?.meta?.total || 0;
-  const totalUpazilasCount = heatmapData?.meta?.activeUpazilas || 0;
+  const bn = lang === 'bn';
+  const stats = [
+    {icon: FileText, label: bn ? 'মোট অভিযোগ' : 'Total reports', value: heatmapData?.meta.totalReports},
+    {icon: MapPin, label: bn ? 'সক্রিয় জেলা' : 'Districts reporting', value: heatmapData && new Set(heatmapData.points.filter(p => p.reportCount).map(p => p.districtNameEn || p.districtNameBn).filter(Boolean)).size},
+    {icon: Landmark, label: bn ? 'সক্রিয় উপজেলা' : 'Active upazilas', value: heatmapData?.points.filter(p => p.reportCount > 0).length},
+  ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 pb-20 md:pb-8 transition-colors">
-      {/* Top Header */}
-      <Header />
-
-      {/* Breaking Live Incident Broadcast Ticker */}
-      <LiveTicker />
-
-      {/* Main Container */}
-      <main className="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
-        {/* Hero & Platform Stats Ledger */}
-        <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#131929] dark:bg-linear-to-b dark:from-[#131929] dark:to-[#0B0F17] border border-slate-200 dark:border-white/10 p-6 sm:p-10 shadow-sm dark:shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-red-500/5 dark:bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <div className="max-w-2xl space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono font-bold bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/20 dark:border-red-500/30">
-                <ShieldCheck className="w-4 h-4 text-red-500" />
-                <span>{t.tagline}</span>
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                {lang === 'bn' ? (
-                  <>
-                    জনগণের চোখ, <span className="text-red-600 dark:text-red-500">দুর্নীতির বিরুদ্ধে</span> নির্ভীক খতিয়ান
-                  </>
-                ) : (
-                  <>
-                    The Forensic Ledger of <span className="text-red-600 dark:text-red-500">Civic Accountability</span>
-                  </>
-                )}
-              </h1>
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'কোনো মধ্যস্থতাকারী বা পরিচয়ের ঝুঁকি ছাড়াই সরকারি দপ্তরের ঘুষ, অনিয়ম ও হয়রানির তথ্য সরাসরি জনসম্মুখে প্রকাশ করুন।'
-                  : 'Report institutional extortion, bribery, and civil misconduct directly to an encrypted, transparent public ledger.'}
-              </p>
-            </div>
-
-            {/* Quick Stats Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 w-full lg:w-auto shrink-0">
-              <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
-                <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold">{t.statTotalReports}</span>
-                <span className="text-3xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white my-1">
-                  {toBanglaNumber(totalReportsCount)}
-                </span>
-                <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-semibold">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  {lang === 'bn' ? 'সরাসরি আপডেটেড' : 'Real-time'}
-                </span>
-              </div>
-
-              <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
-                <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold">{t.statActiveUpazilas}</span>
-                <span className="text-3xl sm:text-4xl font-bold font-mono text-amber-600 dark:text-amber-400 my-1">
-                  {toBanglaNumber(totalUpazilasCount || 64)}
-                </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  {lang === 'bn' ? '৬৪ জেলার আওতায়' : 'Across 64 Districts'}
-                </span>
-              </div>
-
-              <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 col-span-2 sm:col-span-1 flex flex-col justify-between">
-                <div>
-                  <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold">{t.statIntegrityScore}</span>
-                  <div className="text-3xl sm:text-4xl font-bold font-mono text-emerald-600 dark:text-emerald-400 my-1">
-                    {toBanglaNumber(98)}%
-                  </div>
-                </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  {lang === 'bn' ? 'নাগরিক দ্বারা সমর্থিত' : 'Community verified'}
-                </span>
-              </div>
+    <div className="home">
+      <Header/>
+      <main>
+        <section className="landscape">
+          <div className="wrap">
+            <div className="intro">
+              <div className="eyebrow"><ShieldCheck size={18}/>{bn ? 'বেনামী নাগরিক অভিযোগ প্ল্যাটফর্ম' : 'Anonymous civic reporting'}</div>
+              <h1>{bn ? 'দুর্নীতি দেখেছেন?' : 'Seen corruption?'}<br/><em>{bn ? 'নির্ভয়ে বলুন।' : 'Speak up.'}</em></h1>
+              <p>{bn ? 'সরকারি সেবা নিতে গিয়ে ঘুষ, হয়রানি বা অনিয়মের মুখোমুখি হলে নিজের নাম প্রকাশ না করেই জানান।' : 'If you faced bribery, harassment or misconduct while using a public service, share what happened without giving your name.'}</p>
+              <Link href="/report" className="cta">{bn ? 'অভিযোগ করুন' : 'File a report'}<ArrowUpRight size={19}/></Link>
+              <Link className="guide" href="/how-it-works">{bn ? 'কীভাবে কাজ করে?' : 'How it works'}</Link>
             </div>
           </div>
         </section>
-
-        {/* Dynamic 2-Column Split: Map vs Live Public Ledger Feed */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Spatial Heatmap Card (Sticky Desktop) */}
-          <div id="map" className="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
-            <BangladeshMap
-              selectedDistrict={selectedDistrict}
-              onSelectDistrict={handleMapDistrictSelect}
-              selectedDepartmentId={filters.departmentId}
-            />
-          </div>
-
-          {/* Right Column: Cascading Filters & Public Ledger Feed */}
-          <div className="lg:col-span-7 space-y-5">
-            {/* Search & Location Filters */}
+        <div className="wrap">
+          <dl className="metrics">
+            {stats.map(({icon: Icon, label, value}) => <div key={label}>
+              <dt><Icon size={22}/>{label}</dt>
+              <dd>{value == null ? '—' : toBanglaNumber(value)}</dd>
+            </div>)}
+          </dl>
+          <div className="columns">
+          <section className="space-y-4 min-w-0">
+            <h2>{bn ? 'সাম্প্রতিক অভিযোগ' : 'Recent reports'}</h2>
             <FeedFilters
               filters={filters}
               onFilterChange={(newFilters) => {
@@ -266,30 +206,7 @@ export default function HomePage() {
               </div>
             )}
 
-            {/* Feed Section Title */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-                  <Radio className="w-5 h-5 text-red-500 animate-pulse shrink-0" />
-                  {t.feedTitle}
-                </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{t.feedSubtitle}</p>
-              </div>
-
-              <Link href="/report" className="hidden sm:inline-flex">
-                <Button
-                  variant="signal"
-                  size="md"
-                  className="text-sm sm:text-base font-semibold"
-                >
-                  <Plus className="w-4 h-4 mr-1.5" />
-                  <span>{t.navSubmit}</span>
-                </Button>
-              </Link>
-            </div>
-
-            {/* Reports List */}
-            {loadingReports ? (
+            {isError ? <div role="alert">{bn ? 'অভিযোগ লোড করা যায়নি।' : 'Could not load reports.'} <Button onClick={() => refetch()}>{bn ? 'আবার চেষ্টা করুন' : 'Retry'}</Button></div> : loadingReports ? (
               <div className="space-y-4">
                 {[1, 2, 3].map((n) => (
                   <div
@@ -370,6 +287,14 @@ export default function HomePage() {
                 </div>
               </div>
             )}
+          </section>
+          <aside id="map">
+            <BangladeshMap
+              selectedDistrict={selectedDistrict}
+              onSelectDistrict={handleMapDistrictSelect}
+              selectedDepartmentId={filters.departmentId}
+            />
+          </aside>
           </div>
         </div>
       </main>

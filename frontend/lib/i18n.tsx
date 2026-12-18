@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 
 export type Language = 'bn' | 'en';
 
@@ -61,7 +61,7 @@ export const translations = {
 
     // Map Section
     mapTitle: 'সারাদেশের অভিযোগ মানচিত্র',
-    mapSubtitle: 'জেলার ওপর মাউস নিন বা ক্লিক করে নির্দিষ্ট এলাকার অভিযোগ ফিল্টার করুন',
+    mapSubtitle: 'জেলা বেছে নিয়ে সেখানকার অভিযোগ দেখুন।',
     mapTooltipReports: 'টি অভিযোগ',
     mapTopSector: 'সর্বাধিক অভিযোগ:',
     mapResetSelection: 'পুরো বাংলাদেশ দেখুন',
@@ -216,7 +216,7 @@ export const translations = {
 
     // Map Section
     mapTitle: 'National Incident Map',
-    mapSubtitle: 'Hover over districts to inspect activity or click to filter the ledger',
+    mapSubtitle: 'Select a district to see local reports.',
     mapTooltipReports: 'reports recorded',
     mapTopSector: 'Top sector:',
     mapResetSelection: 'View Entire Bangladesh',
@@ -328,23 +328,29 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 const BANGLA_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
+function subscribeLanguage(update: () => void) {
+  window.addEventListener('storage', update);
+  window.addEventListener('shothik-language', update);
+  return () => {
+    window.removeEventListener('storage', update);
+    window.removeEventListener('shothik-language', update);
+  };
+}
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>('bn');
+  const lang = useSyncExternalStore<Language>(
+    subscribeLanguage,
+    () => localStorage.getItem('shothik_lang') === 'en' ? 'en' : 'bn',
+    () => 'bn',
+  );
 
   useEffect(() => {
-    const saved = localStorage.getItem('shothik_lang') as Language | null;
-    if (saved && (saved === 'bn' || saved === 'en')) {
-      setLangState(saved);
-      document.documentElement.lang = saved;
-    } else {
-      document.documentElement.lang = 'bn';
-    }
-  }, []);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = (newLang: Language) => {
-    setLangState(newLang);
     localStorage.setItem('shothik_lang', newLang);
-    document.documentElement.lang = newLang;
+    window.dispatchEvent(new Event('shothik-language'));
   };
 
   const toBanglaNumber = (num: number | string): string => {

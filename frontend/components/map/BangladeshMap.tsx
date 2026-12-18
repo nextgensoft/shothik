@@ -1,12 +1,9 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RotateCcw, Flame, MapPin } from 'lucide-react';
-import {
-  BANGLADESH_DISTRICTS,
-  DistrictGeo,
-} from '@/lib/bangladesh-geo';
+import { RotateCcw, MapIcon, MapPin } from 'lucide-react';
+import { BANGLADESH_DISTRICTS, DistrictGeo } from '@/lib/bangladesh-geo';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { MapTooltip } from './MapTooltip';
@@ -26,7 +23,7 @@ export function BangladeshMap({
   const { lang, t, toBanglaNumber } = useI18n();
   const [hoveredDistrict, setHoveredDistrict] = useState<DistrictGeo | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
-  const [activeDivision, setActiveDivision] = useState<string | null>(null);
+  const [chosenDivision, setActiveDivision] = useState<string | null>(null);
 
   // Fetch heatmap data from backend (shares cache with HomePage)
   const { data: heatmapData } = useQuery({
@@ -49,12 +46,7 @@ export function BangladeshMap({
     );
   }, [selectedDistrict]);
 
-  // Sync active division with selected district
-  useEffect(() => {
-    if (selectedDistrictObj) {
-      setActiveDivision(selectedDistrictObj.divisionEn);
-    }
-  }, [selectedDistrictObj]);
+  const activeDivision = selectedDistrictObj?.divisionEn ?? chosenDivision;
 
   // Aggregate points by district
   const districtStats = useMemo(() => {
@@ -173,7 +165,7 @@ export function BangladeshMap({
       {/* Header (Clean & Uncrowded) */}
       <div className="mb-4 z-10 relative">
         <div className="flex items-center gap-2">
-          <Flame className="w-5 h-5 text-red-500 animate-bounce" />
+          <MapIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
           <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
             {t.mapTitle}
           </h3>
@@ -222,7 +214,7 @@ export function BangladeshMap({
           }}
           className={`text-xs px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
             activeDivision === null
-              ? 'bg-red-600 text-white shadow-sm'
+              ? 'bg-emerald-800 text-white shadow-sm'
               : 'bg-slate-100 dark:bg-[#131929] text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/5'
           }`}
         >
@@ -302,7 +294,7 @@ export function BangladeshMap({
                   onMouseMove={(e) => handleMouseMove(e, district)}
                   className={`transition-all duration-150 cursor-pointer ${
                     !customFill
-                      ? 'fill-slate-200 dark:fill-[#1a2335] hover:fill-sky-400 dark:hover:fill-sky-600'
+                      ? 'fill-emerald-100 dark:fill-[#1a2335] hover:fill-sky-400 dark:hover:fill-sky-600'
                       : ''
                   } ${
                     isSelected
@@ -444,7 +436,7 @@ export function BangladeshMap({
           
           {/* 0 Reports */}
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-3.5 rounded-sm bg-slate-200 dark:bg-[#1a2335] border border-slate-300 dark:border-slate-700" />
+            <span className="w-3.5 h-3.5 rounded-sm bg-emerald-100 dark:bg-[#1a2335] border border-slate-300 dark:border-slate-700" />
             <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {toBanglaNumber(0)} {lang === 'bn' ? '(শান্ত)' : '(Quiet)'}
             </span>

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -18,26 +17,10 @@ export function Logo({ size = 'md', className = '' }: LogoProps) {
   const currentSize = sizeMap[size];
 
   return (
-    <div
-      className={`${currentSize.box} relative flex items-center justify-center shrink-0 shadow-md shadow-red-950/40 border border-red-500/30 overflow-hidden select-none transition-transform group-hover:scale-105 ${className}`}
-      style={{
-        background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 50%, #991B1B 100%)',
-        backgroundColor: '#DC2626',
-      }}
-    >
-      {/* Subtle inner highlight border for high-res screens */}
-      <div className="absolute inset-0 rounded-[inherit] border border-white/20 pointer-events-none" />
-      
-      {/* Crisp centered Bengali symbol */}
-      <span
-        className={`font-black text-white font-mono leading-none tracking-normal drop-shadow-sm ${currentSize.text}`}
-        style={{
-          fontFamily: "var(--font-hind-siliguri), 'Kohinoor Bangla', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          transform: 'translateY(-1px)',
-        }}
-      >
-        স
-      </span>
-    </div>
+    <svg viewBox="0 0 40 40" aria-hidden="true" className={currentSize.box + ' ' + className}>
+      <path fill="#00775d" d="M3 12Q3 2 13 2H27Q37 2 37 12V25Q37 35 27 35H15L5 40L6 32Q3 30 3 25Z"/>
+      <path d="M11 19L17 25L29 13" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+      <circle cx="33" cy="7" r="6" fill="#ef5044" stroke="white" strokeWidth="2"/>
+    </svg>
   );
 }

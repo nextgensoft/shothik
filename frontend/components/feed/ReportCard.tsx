@@ -1,7 +1,16 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { MapPin, Building2, Share2, Check, Clock, Calendar, UserCheck, Banknote } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import {
+  MapPin,
+  Building2,
+  Share2,
+  Check,
+  Clock,
+  Calendar,
+  UserCheck,
+  Banknote,
+} from 'lucide-react';
 import { Report } from '@/types';
 import { useI18n } from '@/lib/i18n';
 import { Badge } from '@/components/ui/Badge';
@@ -103,7 +112,7 @@ export function ReportCard({ report }: ReportCardProps) {
         <div className="flex flex-wrap items-center gap-2">
           {/* Department Badge */}
           {department && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 text-sm font-bold">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-50 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100 text-sm font-bold">
               <Building2 className="w-4 h-4 shrink-0" />
               <span>
                 {lang === 'bn' ? (department.nameBn || department.nameEn) : (department.nameEn || department.nameBn)}
@@ -132,7 +141,7 @@ export function ReportCard({ report }: ReportCardProps) {
       {/* Location Hierarchy + Case ID at the Right */}
       <div className="flex items-center justify-between gap-2 text-sm sm:text-base font-medium">
         <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 flex-wrap">
-          <MapPin className="w-4 h-4 text-amber-500 shrink-0" />
+          <MapPin className="w-4 h-4 text-emerald-700 shrink-0" />
           {division && (
             <>
               <span>
@@ -163,7 +172,7 @@ export function ReportCard({ report }: ReportCardProps) {
       </div>
 
       {/* Incident Narrative (Clean without bracket tags) */}
-      <p className="text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap font-sans">
+      <p className="text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap break-words font-sans">
         {cleanDescription}
       </p>
 

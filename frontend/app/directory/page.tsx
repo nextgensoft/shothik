@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Search, Filter, Phone, UserCheck, Plus, AlertCircle, ChevronDown } from 'lucide-react';
+import { Search, ChevronDown } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { DirectoryEntry } from '@/types';
@@ -16,7 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { CascadingReportForm } from '@/components/form/CascadingReportForm';
 
 export default function DirectoryPage() {
-  const { lang, t, toBanglaNumber } = useI18n();
+  const { lang, t } = useI18n();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -99,18 +99,10 @@ export default function DirectoryPage() {
       />
       <Header onOpenReportDrawer={() => setIsDrawerOpen(true)} />
 
-      <main className="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
-        {/* Page Title & Intro */}
-        <div className="space-y-2 border-b border-slate-200 dark:border-white/10 pb-6">
-          <div className="flex items-center gap-2.5 text-cyan-600 dark:text-cyan-400">
-            <BookOpen className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {t.directoryTitle}
-            </h1>
-          </div>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-3xl font-sans leading-relaxed">
-            {t.directorySubtitle}
-          </p>
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
+        <div className="pageIntro banner">
+          <h1>{t.directoryTitle}</h1>
+          <p>{t.directorySubtitle}</p>
         </div>
 
         {/* Filter Controls Bar */}

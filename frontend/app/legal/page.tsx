@@ -1,20 +1,7 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
-import {
-  Scale,
-  ShieldCheck,
-  FileText,
-  AlertCircle,
-  BookOpen,
-  ArrowLeft,
-  CheckCircle2,
-  Lock,
-  Gavel,
-  BadgeCheck,
-  ShieldAlert,
-} from 'lucide-react';
+import { Scale, ArrowLeft, Lock, BadgeCheck, ShieldAlert } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { Header } from '@/components/common/Header';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
@@ -34,7 +21,7 @@ export default function LegalPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
 
         {/* Navigation & Breadcrumb */}
         <div className="flex items-center justify-between">
@@ -52,23 +39,10 @@ export default function LegalPage() {
         </div>
 
         {/* Hero Section */}
-        <div className="rounded-2xl sm:rounded-3xl bg-[#0B0F17] bg-linear-to-br from-indigo-950 via-slate-900 to-[#0B0F17] text-white p-6 sm:p-12 border border-indigo-500/20 shadow-2xl relative overflow-hidden space-y-4">
-          <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="flex items-center gap-3 text-indigo-400 font-mono text-xs sm:text-sm uppercase tracking-widest font-bold">
-            <Gavel className="w-5 h-5 text-indigo-400" />
-            <span>{lang === 'bn' ? 'বাংলাদেশি আইন ও সাংবিধানিক অধিকার' : 'Bangladesh Statutory & Constitutional Framework'}</span>
+        <div className="pageIntro banner">
+            <h1>{lang === 'bn' ? 'জনস্বার্থে তথ্য প্রকাশ' : 'Public interest disclosures'}</h1>
+            <p>{lang === 'bn' ? 'অভিযোগ জানানোর আগে আপনার অধিকার ও দায়িত্ব সম্পর্কে জেনে নিন।' : 'Read about your rights and responsibilities when sharing a report.'}</p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-siliguri max-w-4xl leading-tight">
-            {lang === 'bn'
-              ? 'নাগরিক সচেতনতা, জনস্বার্থ তথ্য প্রকাশ ও আইনি সুরক্ষা কাঠামো'
-              : 'Public Interest Disclosure, Civic Accountability & Legal Safeguards'}
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed font-sans">
-            {lang === 'bn'
-              ? 'সঠিক (.com) একটি জনস্বার্থমূলক নাগরিক প্ল্যাটফর্ম যা গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান ও বিদ্যমান আইনের প্রতি পূর্ণ শ্রদ্ধাশীল থেকে প্রাতিষ্ঠানিক স্বচ্ছতা ও দুর্নীতি প্রতিরোধের লক্ষ্যে পরিচালিত।'
-              : 'Shothik.com is a non-profit civic ledger operating strictly within the legal bounds of the Constitution of Bangladesh and statutory disclosure frameworks to promote public transparency and institutional integrity.'}
-          </p>
-        </div>
 
         {/* Core Statutory Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

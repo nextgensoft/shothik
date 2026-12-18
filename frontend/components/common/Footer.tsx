@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -30,7 +29,7 @@ export function Footer() {
 
   return (
     <footer className="w-full bg-slate-100/90 dark:bg-[#04060A] text-slate-600 dark:text-slate-400 border-t border-slate-200/90 dark:border-white/10 transition-colors">
-      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-12 sm:py-16">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-12 sm:py-16">
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-12">
           
           {/* Column 1 & 2: Brand & Exact Logo from Header */}

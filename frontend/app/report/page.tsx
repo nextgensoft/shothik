@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   ArrowLeft,
   Lock,
-  EyeOff,
   Radio,
   MapPin,
   Building2,
@@ -16,10 +15,6 @@ import {
   CheckCircle2,
   Sparkles,
   Layers,
-  FileText,
-  Clock,
-  Send,
-  HelpCircle,
   Check,
   ChevronRight,
   ChevronDown,
@@ -29,7 +24,6 @@ import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { Header } from '@/components/common/Header';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
-import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { DateTimePicker } from '@/components/ui/DateTimePicker';
 
@@ -50,7 +44,7 @@ export default function ReportPage() {
   const [officerInfo, setOfficerInfo] = useState('');
   const [incidentDate, setIncidentDate] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
-  const [submittedReport, setSubmittedReport] = useState<any>(null);
+  const [submittedReport, setSubmittedReport] = useState<Awaited<ReturnType<typeof api.createReport>> | null>(null);
 
   // 0. Fetch Public System Config
   const { data: systemConfig } = useQuery({
@@ -62,7 +56,7 @@ export default function ReportPage() {
   const isSubmissionsPaused = systemConfig?.featureFlags?.publicSubmissions === false;
 
   // 1. Fetch Divisions
-  const { data: divisions = [], isLoading: loadingDivisions } = useQuery({
+  const { data: divisions = [] } = useQuery({
     queryKey: ['locations', 'divisions'],
     queryFn: api.getDivisions,
     staleTime: Infinity,
@@ -85,7 +79,7 @@ export default function ReportPage() {
   });
 
   // 4. Fetch Departments
-  const { data: departments = [], isLoading: loadingDepartments } = useQuery({
+  const { data: departments = [] } = useQuery({
     queryKey: ['departments'],
     queryFn: api.getDepartments,
     staleTime: Infinity,
@@ -99,7 +93,7 @@ export default function ReportPage() {
     staleTime: Infinity,
   });
 
-  const complaintTypes = complaintTypeData?.complaintTypes || [];
+  const complaintTypes = useMemo(() => complaintTypeData?.complaintTypes || [], [complaintTypeData]);
 
   // Selected names for live forensic ledger summary
   const selectedDivision = useMemo(
@@ -142,7 +136,7 @@ export default function ReportPage() {
       queryClient.invalidateQueries({ queryKey: ['heatmap'] });
       setSubmittedReport(newReport);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setFormError(err.message || (lang === 'bn' ? 'অভিযোগ দাখিল ব্যর্থ হয়েছে' : 'Failed to submit report'));
     },
   });
@@ -235,7 +229,7 @@ export default function ReportPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">
           <Link
@@ -318,39 +312,10 @@ export default function ReportPage() {
         ) : (
           <>
             {/* Header Hero Section */}
-            <section className="space-y-4">
-              <div className="flex items-center gap-2.5 text-red-600 dark:text-red-500">
-                <Sparkles className="w-6 h-6" />
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  {lang === 'bn' ? 'নাগরিক দুর্নীতি ও অনিয়ম অভিযোগ খতিয়ান' : 'Civic Incident Forensic Report'}
-                </h1>
-              </div>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'নিচে ক্রমানুসারে ভৌগোলিক অবস্থান, সংশ্লিষ্ট সরকারি দপ্তর এবং সুনির্দিষ্ট অভিযোগের বিবরণ প্রদান করুন। আপনার সকল তথ্য ১০০% পরিচয়হীন এবং এনক্রিপ্ট করে সরাসরি লাইভ পাবলিক খতিয়ানে সংরক্ষণ করা হবে।'
-                  : 'Complete the progressive incident ledger below. All submissions are 100% anonymous, encrypted, and recorded immutably to the public civic ledger.'}
-              </p>
-
-              {/* Security & Privacy Pillars */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm text-xs font-medium text-slate-700 dark:text-slate-300">
-                  <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{lang === 'bn' ? 'জিরো আইপি লগ' : 'Zero IP Logs'}</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm text-xs font-medium text-slate-700 dark:text-slate-300">
-                  <EyeOff className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{lang === 'bn' ? 'সম্পূর্ণ বেনামী' : '100% Anonymous'}</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm text-xs font-medium text-slate-700 dark:text-slate-300">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{lang === 'bn' ? 'টেম্পার-প্রুফ' : 'Tamper Proof'}</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm text-xs font-medium text-slate-700 dark:text-slate-300">
-                  <Radio className="w-4 h-4 text-red-500 shrink-0" />
-                  <span>{lang === 'bn' ? 'লাইভ খতিয়ান' : 'Live Ledger'}</span>
-                </div>
-              </div>
-            </section>
+            <div className="pageIntro banner">
+            <h1>{lang === 'bn' ? 'কী ঘটেছে জানান' : 'Tell us what happened'}</h1>
+            <p>{lang === 'bn' ? 'ঘটনার স্থান ও দপ্তর বেছে নিয়ে আপনার অভিজ্ঞতা লিখুন। অভিযোগটি প্রকাশিত হতে পারে। নিজের নাম, ফোন নম্বর বা পরিচয় প্রকাশ করে এমন তথ্য দেবেন না।' : 'Choose the location and office, then describe what happened. Your report may be public. Leave out your name, phone number and other identifying details.'}</p>
+          </div>
 
             {/* Error Banner */}
             {formError && (
@@ -409,7 +374,7 @@ export default function ReportPage() {
                           setDistrictId('');
                           setUpazilaId('');
                         }}
-                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-base sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500 font-sans cursor-pointer touch-manipulation appearance-none pr-10"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-base sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 font-sans cursor-pointer touch-manipulation appearance-none pr-10"
                       >
                         <option value="" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">{t.selectDivision}</option>
                         {Array.isArray(divisions) &&
@@ -440,7 +405,7 @@ export default function ReportPage() {
                           setDistrictId(e.target.value);
                           setUpazilaId('');
                         }}
-                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-base sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500 font-sans disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer touch-manipulation appearance-none pr-10"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-base sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 font-sans disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer touch-manipulation appearance-none pr-10"
                       >
                         <option value="" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
                           {loadingDistricts
@@ -472,7 +437,7 @@ export default function ReportPage() {
                         value={upazilaId}
                         disabled={!districtId || loadingUpazilas}
                         onChange={(e) => setUpazilaId(e.target.value)}
-                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-base sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500 font-sans disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer touch-manipulation appearance-none pr-10"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-base sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 font-sans disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer touch-manipulation appearance-none pr-10"
                       >
                         <option value="" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
                           {loadingUpazilas
@@ -760,7 +725,7 @@ export default function ReportPage() {
                         aria-label={lang === 'bn' ? 'আর্থিক দাবির ধরন' : 'Nature of Financial Demand'}
                         title={lang === 'bn' ? 'আর্থিক দাবির ধরন' : 'Nature of Financial Demand'}
                         value={lossType}
-                        onChange={(e) => setLossType(e.target.value as any)}
+                        onChange={(e) => setLossType(e.target.value)}
                         className="w-full px-3.5 py-3 min-h-[46px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 font-sans cursor-pointer appearance-none pr-10 font-medium"
                       >
                         <option value="DIRECT_BRIBE">
@@ -840,7 +805,7 @@ export default function ReportPage() {
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={t.descriptionPlaceholder}
                     maxLength={2000}
-                    className="w-full p-4 rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 font-sans leading-relaxed resize-none shadow-inner"
+                    className="w-full p-4 rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-700 font-sans leading-relaxed resize-none shadow-inner"
                   />
 
                   {description.length > 0 && description.length < 20 && (
@@ -862,7 +827,7 @@ export default function ReportPage() {
                       value={officerInfo}
                       onChange={(e) => setOfficerInfo(e.target.value)}
                       placeholder={lang === 'bn' ? 'যেমন: এসআই করিম / সহকারী কমিশনার' : 'e.g. Sub-Inspector / Land Surveyor Desk 4'}
-                      className="w-full px-3.5 py-2.5 rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 font-sans"
+                      className="w-full px-3.5 py-2.5 rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-700 font-sans"
                     />
                   </div>
 

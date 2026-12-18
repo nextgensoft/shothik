@@ -1,21 +1,15 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
   MapPin,
-  Building2,
-  FileText,
   ShieldCheck,
-  Flame,
   ThumbsUp,
   ArrowRight,
   ArrowLeft,
-  CheckCircle2,
   Radio,
   BarChart3,
-  Users,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { Header } from '@/components/common/Header';
@@ -36,7 +30,7 @@ export default function HowItWorksPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
         
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">
@@ -54,23 +48,10 @@ export default function HowItWorksPage() {
         </div>
 
         {/* Hero Section */}
-        <div className="rounded-2xl sm:rounded-3xl bg-[#0B0F17] bg-linear-to-br from-purple-950 via-slate-900 to-[#0B0F17] text-white p-6 sm:p-12 border border-purple-500/20 shadow-2xl relative overflow-hidden space-y-4">
-          <div className="absolute right-0 top-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="flex items-center gap-3 text-purple-400 font-mono text-xs sm:text-sm uppercase tracking-widest font-bold">
-            <Radio className="w-5 h-5 text-purple-400 animate-pulse" />
-            <span>{lang === 'bn' ? 'স্বচ্ছতার পূর্ণাঙ্গ জীবনচক্র' : 'The Civic Accountability Lifecycle'}</span>
+        <div className="pageIntro banner">
+            <h1>{lang === 'bn' ? 'সঠিক যেভাবে কাজ করে' : 'How Shothik works'}</h1>
+            <p>{lang === 'bn' ? 'অভিযোগ জমা দেওয়া থেকে মানচিত্রে দেখানো পর্যন্ত পাঁচটি ধাপ জেনে নিন।' : 'Follow a report from submission to the district map in five steps.'}</p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-siliguri max-w-4xl leading-tight">
-            {lang === 'bn'
-              ? 'সঠিক প্ল্যাটফর্ম কীভাবে কাজ করে: ৫টি সহজ ধাপে নাগরিক খতিয়ান'
-              : 'How Shothik Works: The 5-Stage Civic Ledger Workflow'}
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed font-sans">
-            {lang === 'bn'
-              ? 'একটি ঘটনার প্রত্যক্ষদর্শী অভিযোগ থেকে শুরু করে জাতীয় হটস্পট ম্যাপে রূপান্তর এবং প্রাতিষ্ঠানিক জবাবদিহিতা নিশ্চিতের প্রতিটি প্রযুক্তিগত ধাপ নিচে বর্ণনা করা হলো।'
-              : 'From first-hand whistleblower incident reporting to geospatial heatmap intelligence and institutional accountability tracking — here is how Shothik operates.'}
-          </p>
-        </div>
 
         {/* 5-Step Visual Workflow */}
         <div className="space-y-6">
