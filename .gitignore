@@ -1,0 +1,20 @@
+# ─── Monorepo root ignores ────────────────────────────────────────────────────
+
+# Secrets — never commit env files (only .env.example is committed)
+.env
+.env.local
+.env.*.local
+docker/cloudflared/credentials.json
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Each workspace has its own node_modules
+# (root has none — no root package.json)
+node_modules/

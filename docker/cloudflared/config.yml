@@ -1,0 +1,20 @@
+tunnel: 5c0acf96-9dbb-40ec-8bcd-3bb0a27a94f8
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # 1. Frontend Web App (Next.js container in civic-net on port 3000)
+  - hostname: shothik.com
+    service: http://frontend:3000
+  - hostname: www.shothik.com
+    service: http://frontend:3000
+
+  # 2. Backend REST API (Node.js container in civic-net on port 3000)
+  - hostname: backend.shothik.com
+    service: http://backend:3000
+  - hostname: server.shothik.com
+    service: http://backend:3000
+  - hostname: api.shothik.com
+    service: http://backend:3000
+
+  # 3. Catch-all fallback
+  - service: http_status:404

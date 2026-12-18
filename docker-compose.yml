@@ -1,0 +1,142 @@
+# ─── Shothik Civic Platform — Root Orchestrator ───────────────────────────────
+#
+# Services:
+#   db       — PostgreSQL 16 (production DB)
+#   db_test  — PostgreSQL 16 (isolated test DB on :5433)
+#   backend  — Node.js API (exposed on host :5100)
+#   frontend — Next.js app (placeholder — uncomment when ready)
+#
+# All services share the `civic-net` bridge network so they can address
+# each other by container name (e.g. backend → db:5432, frontend → backend:3000).
+
+services:
+  # ─── PostgreSQL (production) ────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: shothik_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shothik_user
+      POSTGRES_PASSWORD: shothik_pass
+      POSTGRES_DB: shothik_db
+    ports:
+      - '5432:5432'        # exposed to host for local `prisma migrate dev`
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - civic-net
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U shothik_user -d shothik_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ─── PostgreSQL (test — isolated, never share data with prod) ───────────────
+  db_test:
+    image: postgres:16-alpine
+    container_name: shothik_db_test
+    restart: 'no'
+    environment:
+      POSTGRES_USER: shothik_user
+      POSTGRES_PASSWORD: shothik_pass
+      POSTGRES_DB: shothik_test
+    ports:
+      - '5433:5432'        # different host port to prevent conflicts
+    volumes:
+      - pgdata_test:/var/lib/postgresql/data
+    networks:
+      - civic-net
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U shothik_user -d shothik_test']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Backend API (Node.js / Express) ────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: runner
+    container_name: shothik_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Uses Docker service name `db` — not localhost — for internal networking
+      DATABASE_URL: postgresql://shothik_user:shothik_pass@db:5432/shothik_db?schema=public
+      # Whitelist the Next.js frontend container and local dev origin
+      FRONTEND_URL: http://localhost:5200,http://localhost:3000,https://shothik.com,https://www.shothik.com
+      RATE_LIMIT_WINDOW_MS: 60000
+      RATE_LIMIT_MAX: 2000
+      # Gmail / Outgoing SMTP Email Configuration
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-shahjahan.rasell@gmail.com}
+      SMTP_PASS: ${SMTP_PASS}
+      EMAIL_FROM: ${EMAIL_FROM:-Shothik Admin <shahjahan.rasell@gmail.com>}
+    ports:
+      - '5100:3000'        # host:5100 → container:3000
+    networks:
+      - civic-net
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ─── Frontend (Next.js 15) ──────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://backend.shothik.com/api/v1
+    container_name: shothik_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: https://backend.shothik.com/api/v1
+    ports:
+      - '5200:3000'        # host:5200 → container:3000
+    networks:
+      - civic-net
+
+  # ─── Cloudflare Tunnel (Public Ingress) ──────────────────────────────────────
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: shothik_tunnel
+    restart: unless-stopped
+    command: tunnel --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./docker/cloudflared:/etc/cloudflared:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - civic-net
+
+# ─── Named volumes ─────────────────────────────────────────────────────────────
+volumes:
+  pgdata:
+    driver: local
+  pgdata_test:
+    driver: local
+
+# ─── Custom bridge network ─────────────────────────────────────────────────────
+# All services use this network so they address each other by container name.
+# Isolation: this network is NOT the default Docker bridge — no accidental
+# cross-project container communication.
+networks:
+  civic-net:
+    driver: bridge
+    name: shothik_civic_net

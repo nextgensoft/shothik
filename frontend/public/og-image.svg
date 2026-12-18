@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0F17" />
+      <stop offset="60%" stop-color="#121824" />
+      <stop offset="100%" stop-color="#060910" />
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF4444" />
+      <stop offset="100%" stop-color="#991B1B" />
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0.05" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bgGrad)" />
+
+  <!-- Subtle glowing circle in background -->
+  <circle cx="1000" cy="150" r="300" fill="#DC2626" opacity="0.08" filter="blur(80px)" />
+  <circle cx="200" cy="500" r="250" fill="#EF4444" opacity="0.06" filter="blur(70px)" />
+
+  <!-- Grid overlay -->
+  <g opacity="0.04" stroke="#FFFFFF" stroke-width="1">
+    <line x1="0" y1="100" x2="1200" y2="100" />
+    <line x1="0" y1="200" x2="1200" y2="200" />
+    <line x1="0" y1="300" x2="1200" y2="300" />
+    <line x1="0" y1="400" x2="1200" y2="400" />
+    <line x1="0" y1="500" x2="1200" y2="500" />
+    <line x1="200" y1="0" x2="200" y2="630" />
+    <line x1="400" y1="0" x2="400" y2="630" />
+    <line x1="600" y1="0" x2="600" y2="630" />
+    <line x1="800" y1="0" x2="800" y2="630" />
+    <line x1="1000" y1="0" x2="1000" y2="630" />
+  </g>
+
+  <!-- Brand Logo & Pill -->
+  <g transform="translate(100, 100)">
+    <!-- Logo Icon Box -->
+    <rect width="90" height="90" rx="24" fill="url(#redGrad)" />
+    <rect x="3" y="3" width="84" height="84" rx="21" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" />
+    <text x="45" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Hind Siliguri', 'Segoe UI', Roboto, sans-serif" font-size="56" font-weight="900" fill="#FFFFFF" text-anchor="middle">স</text>
+
+    <!-- Brand Name -->
+    <text x="110" y="65" font-family="-apple-system, BlinkMacSystemFont, 'Hind Siliguri', 'Segoe UI', Roboto, sans-serif" font-size="64" font-weight="900" fill="#FFFFFF">সঠিক</text>
+
+    <!-- .com Badge -->
+    <rect x="260" y="24" width="85" height="42" rx="10" fill="rgba(239, 68, 68, 0.15)" stroke="rgba(239, 68, 68, 0.4)" stroke-width="1.5" />
+    <text x="302" y="52" font-family="monospace" font-size="22" font-weight="bold" fill="#EF4444" text-anchor="middle">.com</text>
+  </g>
+
+  <!-- Main Headline -->
+  <g transform="translate(100, 270)">
+    <text font-family="-apple-system, BlinkMacSystemFont, 'Hind Siliguri', 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" fill="#FFFFFF" line-height="1.3">
+      <tspan x="0" y="0">বাংলাদেশের প্রথম সম্পূর্ণ বেনামী</tspan>
+      <tspan x="0" y="58" fill="#EF4444">নাগরিক অভিযোগ ও স্বচ্ছতা প্ল্যাটফর্ম</tspan>
+    </text>
+    <text x="0" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Hind Siliguri', 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="500" fill="#94A3B8">
+      জিরো আইপি লগিং • দুর্নীতি হিটম্যাপ • সম্পূর্ণ পরিচয়হীন ও সুরক্ষিত
+    </text>
+  </g>
+
+  <!-- Feature Badges on Bottom Bar -->
+  <g transform="translate(100, 480)">
+    <!-- Badge 1: 100% Anonymous -->
+    <rect width="280" height="48" rx="12" fill="#131929" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+    <circle cx="28" cy="24" r="6" fill="#10B981" />
+    <text x="48" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Hind Siliguri', sans-serif" font-size="16" font-weight="600" fill="#E2E8F0">১০০% বেনামী ও নিরাপদ</text>
+
+    <!-- Badge 2: Heatmap -->
+    <g transform="translate(300, 0)">
+      <rect width="320" height="48" rx="12" fill="#131929" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+      <circle cx="28" cy="24" r="6" fill="#F59E0B" />
+      <text x="48" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Hind Siliguri', sans-serif" font-size="16" font-weight="600" fill="#E2E8F0">৬৪ জেলার লাইভ দুর্নীতি মানচিত্র</text>
+    </g>
+
+    <!-- Badge 3: Web URL -->
+    <g transform="translate(640, 0)">
+      <rect width="360" height="48" rx="12" fill="#131929" stroke="rgba(239,68,68,0.3)" stroke-width="1" />
+      <text x="180" y="31" font-family="monospace" font-size="18" font-weight="bold" fill="#EF4444" text-anchor="middle">https://shothik.com</text>
+    </g>
+  </g>
+</svg>
