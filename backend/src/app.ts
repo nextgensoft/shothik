@@ -170,3 +170,7 @@ export function createApp(): Application {
 
   return app;
 }
+
+// Default export for Vercel's Express runtime (detects src/app.ts as entrypoint)
+const app = createApp();
+export default app;
