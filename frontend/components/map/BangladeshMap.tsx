@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RotateCcw, MapIcon, MapPin } from 'lucide-react';
 import { BANGLADESH_DISTRICTS, DistrictGeo } from '@/lib/bangladesh-geo';
@@ -21,8 +21,10 @@ export function BangladeshMap({
   selectedDepartmentId,
 }: BangladeshMapProps) {
   const { lang, t, toBanglaNumber } = useI18n();
+  const mapContainerRef = useRef<HTMLDivElement>(null);
   const [hoveredDistrict, setHoveredDistrict] = useState<DistrictGeo | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [chosenDivision, setActiveDivision] = useState<string | null>(null);
 
   // Fetch heatmap data from backend (shares cache with HomePage)
@@ -96,11 +98,17 @@ export function BangladeshMap({
   ];
 
   const handleMouseMove = (e: React.MouseEvent, district: DistrictGeo) => {
-    const rect = e.currentTarget.closest('svg')?.getBoundingClientRect();
+    const rect =
+      mapContainerRef.current?.getBoundingClientRect() ??
+      e.currentTarget.closest('svg')?.getBoundingClientRect();
     if (rect) {
       setTooltipPos({
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
+      });
+      setContainerSize({
+        width: rect.width,
+        height: rect.height,
       });
     }
     setHoveredDistrict(district);
@@ -247,6 +255,7 @@ export function BangladeshMap({
 
       {/* MapSVG-Style Interactive Vector Polygon Map (Fluid Responsive Viewport Scaling) */}
       <div
+        ref={mapContainerRef}
         className="relative w-full min-h-[440px] sm:min-h-[560px] md:min-h-[640px] lg:min-h-[720px] xl:min-h-[780px] max-h-[840px] flex items-center justify-center select-none py-2"
         onMouseLeave={() => setHoveredDistrict(null)}
       >
@@ -433,6 +442,7 @@ export function BangladeshMap({
             topDepartmentBn={districtStats.get(hoveredDistrict.id)?.topDeptBn}
             totalBribeAmount={districtStats.get(hoveredDistrict.id)?.totalBribe}
             position={tooltipPos}
+            containerSize={containerSize}
           />
         )}
       </div>

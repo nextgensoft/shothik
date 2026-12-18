@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { DistrictGeo } from '@/lib/bangladesh-geo';
 import { useI18n } from '@/lib/i18n';
 
@@ -9,6 +9,7 @@ interface MapTooltipProps {
   topDepartmentBn?: string | null;
   totalBribeAmount?: number;
   position: { x: number; y: number };
+  containerSize?: { width: number; height: number };
 }
 
 export function MapTooltip({
@@ -18,17 +19,52 @@ export function MapTooltip({
   topDepartmentBn,
   totalBribeAmount,
   position,
+  containerSize,
 }: MapTooltipProps) {
   const { lang, t, toBanglaNumber } = useI18n();
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const [tooltipSize, setTooltipSize] = useState({ width: 224, height: 150 });
+
+  useLayoutEffect(() => {
+    if (!tooltipRef.current) return;
+    const { offsetWidth, offsetHeight } = tooltipRef.current;
+    if (offsetWidth > 0 && offsetHeight > 0) {
+      setTooltipSize((prev) =>
+        prev.width === offsetWidth && prev.height === offsetHeight
+          ? prev
+          : { width: offsetWidth, height: offsetHeight }
+      );
+    }
+  }, [district?.id, count, topDepartment, topDepartmentBn, totalBribeAmount, lang]);
 
   if (!district) return null;
 
+  const pad = 8;
+  const offset = 14;
+  const containerW = containerSize?.width || 0;
+  const containerH = containerSize?.height || 0;
+
+  // Flip to the left of the cursor when near the right edge, and clamp within container bounds
+  let left = position.x + offset;
+  if (containerW > 0) {
+    if (left + tooltipSize.width + pad > containerW) {
+      left = position.x - tooltipSize.width - offset;
+    }
+    left = Math.max(pad, Math.min(left, containerW - tooltipSize.width - pad));
+  }
+
+  let top = position.y - 45;
+  if (containerH > 0) {
+    top = Math.max(pad, Math.min(top, containerH - tooltipSize.height - pad));
+  }
+
   return (
     <div
-      className="absolute pointer-events-none z-30 transition-all duration-75 bg-[#0B0F17]/95 border border-red-500/40 text-white p-3.5 rounded-xl shadow-2xl backdrop-blur-md min-w-[210px]"
+      ref={tooltipRef}
+      className="absolute pointer-events-none z-30 transition-[left,top] duration-75 bg-[#0B0F17]/95 border border-red-500/40 text-white p-3.5 rounded-xl shadow-2xl backdrop-blur-md min-w-[210px] max-w-[240px]"
       style={{
-        left: `${position.x + 15}px`,
-        top: `${position.y - 45}px`,
+        left: `${left}px`,
+        top: `${top}px`,
       }}
     >
       <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 mb-2">
