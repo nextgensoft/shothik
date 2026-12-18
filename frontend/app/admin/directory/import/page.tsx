@@ -3,14 +3,11 @@
 import React, { useState } from 'react';
 import {
   UploadCloud,
-  FileText,
   CheckCircle2,
-  AlertTriangle,
   XCircle,
   Download,
   ArrowLeft,
   RefreshCw,
-  Eye,
   Check,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -56,8 +53,7 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
     document.body.removeChild(link);
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileUpload = (file?:File) => {
     if (!file) return;
 
     const reader = new FileReader();
@@ -161,7 +157,7 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
 
     setImportResults({ success: successCount, failed: failedCount });
     setIsImporting(false);
-    showToast(`Import batch finished: ${successCount} added, ${failedCount} errors`, 'success');
+    showToast(`Import complete. ${successCount} added, ${failedCount} failed`, failedCount ? 'error':'success');
   };
 
   const validCount = parsedRows.filter((r) => r.isValid).length;
@@ -180,12 +176,10 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
               <ArrowLeft size={16} />
             </Link>
             <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <span>Bulk CSV Officer Importer</span>
+              <span>Import officers</span>
             </h1>
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 ml-6">
-            Upload batch directory datasets with client-side dry-run schema validation.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 ml-6">Check your CSV file for errors before importing records.</p>
         </div>
 
         <Button
@@ -200,7 +194,8 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
 
       {/* ── File Upload / Raw Paste Box ── */}
       <div className="p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
-        <div className="border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl p-6 text-center hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
+        {importResults && <p role="status">{importResults.success} officers imported · {importResults.failed} failed</p>}
+        <div onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();handleFileUpload(e.dataTransfer.files[0])}} className="dropZone border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl p-6 text-center hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
           <UploadCloud size={32} className="mx-auto text-zinc-400 mb-2" />
           <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
             Drag & Drop your CSV file here, or click to browse
@@ -211,8 +206,8 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
           <input
             type="file"
             accept=".csv,text/csv"
-            onChange={handleFileUpload}
-            className="hidden"
+            onChange={e=>handleFileUpload(e.target.files?.[0])}
+            className="sr-only"
             id="csv-file-input"
           />
           <label
@@ -225,7 +220,7 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-mono text-zinc-500">
-            <span>OR PASTE RAW CSV CONTENT</span>
+            <span>Paste CSV data</span>
             <button
               onClick={() => {
                 setCsvContent(sampleCsv);
@@ -233,11 +228,11 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
               }}
               className="text-zinc-800 dark:text-zinc-200 hover:underline"
             >
-              Load Sample Dataset
+              Load example
             </button>
           </div>
           <textarea
-            rows={4}
+            aria-label="CSV data" rows={4}
             value={csvContent}
             onChange={(e) => {
               setCsvContent(e.target.value);
@@ -271,7 +266,7 @@ Engr. Kamal Hossain,Upazila Engineer (LGED),101,d_lged,LGED Bhaban,Room 301,0173
 
             <Button
               onClick={handleCommitImport}
-              disabled={validCount === 0 || isImporting}
+              disabled={validCount === 0 || isImporting || isProcessing || !!importResults}
               className="bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold px-4 py-2"
             >
               {isImporting ? (

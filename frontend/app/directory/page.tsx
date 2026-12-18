@@ -57,7 +57,7 @@ export default function DirectoryPage() {
   });
 
   // Load Directory Entries
-  const { data: directoryEntries, isLoading } = useQuery({
+  const { data: directoryEntries, isLoading, isError, refetch } = useQuery({
     queryKey: ['directory', selectedUpazilaId, selectedDepartmentId],
     queryFn: () =>
       api.getDirectory({
@@ -99,7 +99,7 @@ export default function DirectoryPage() {
       />
       <Header onOpenReportDrawer={() => setIsDrawerOpen(true)} />
 
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
+      <main className="publicPage directory flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
         <div className="pageIntro banner">
           <h1>{t.directoryTitle}</h1>
           <p>{t.directorySubtitle}</p>
@@ -118,7 +118,7 @@ export default function DirectoryPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t.directorySearchPlaceholder}
-              className="w-full pl-11 pr-4 py-3 rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-sans"
+              className="w-full pl-11 pr-4 py-3 rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans"
             />
           </div>
 
@@ -137,7 +137,7 @@ export default function DirectoryPage() {
                   setSelectedDistrictId('');
                   setSelectedUpazilaId('');
                 }}
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 truncate appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 truncate appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
               >
                 <option value="" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">{t.filterAllDivisions}</option>
                 {Array.isArray(divisions) &&
@@ -163,7 +163,7 @@ export default function DirectoryPage() {
                   setSelectedDistrictId(e.target.value);
                   setSelectedUpazilaId('');
                 }}
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 truncate disabled:opacity-40 disabled:cursor-not-allowed appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 truncate disabled:opacity-40 disabled:cursor-not-allowed appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
               >
                 <option value="" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">{t.filterAllDistricts}</option>
                 {Array.isArray(districts) &&
@@ -186,7 +186,7 @@ export default function DirectoryPage() {
                 value={selectedUpazilaId}
                 disabled={!selectedDistrictId}
                 onChange={(e) => setSelectedUpazilaId(e.target.value)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 truncate disabled:opacity-40 disabled:cursor-not-allowed appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 truncate disabled:opacity-40 disabled:cursor-not-allowed appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
               >
                 <option value="" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">{t.selectUpazila}</option>
                 {Array.isArray(upazilas) &&
@@ -208,7 +208,7 @@ export default function DirectoryPage() {
                 title={t.filterAllDepts}
                 value={selectedDepartmentId}
                 onChange={(e) => setSelectedDepartmentId(e.target.value)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 truncate appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 truncate appearance-none pr-9 cursor-pointer touch-manipulation font-medium"
               >
                 <option value="" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">{t.filterAllDepts}</option>
                 {Array.isArray(departments) &&
@@ -224,7 +224,7 @@ export default function DirectoryPage() {
         </div>
 
         {/* Directory Cards Grid */}
-        {isLoading ? (
+        {isError ? <p role="alert">{lang==='bn'?'তথ্য লোড করা যায়নি।':'Could not load the directory.'} <button className="subtle" onClick={()=>refetch()}>{lang==='bn'?'আবার চেষ্টা করুন':'Retry'}</button></p> : isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
@@ -270,6 +270,7 @@ export default function DirectoryPage() {
                 ? 'অনুসন্ধান বা ফিল্টারের সাথে মিলে এমন কোনো কর্মকর্তা তথ্য পাওয়া যায়নি।'
                 : 'No officer records matched your active query or selected location.'}
             </p>
+            {(searchTerm||selectedDivisionId||selectedDepartmentId)&&<button className="subtle mx-auto" onClick={()=>{setSearchTerm('');setSelectedDivisionId('');setSelectedDistrictId('');setSelectedUpazilaId('');setSelectedDepartmentId('')}}>{lang==='bn'?'ফিল্টার মুছুন':'Clear filters'}</button>}
           </div>
         )}
       </main>
@@ -283,7 +284,7 @@ export default function DirectoryPage() {
 
       {/* Report Drawer for quick submission */}
       <Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <SheetContent side="bottom">
+        <SheetContent className="reportSheet sm:w-full" side="bottom">
           <SheetHeader>
             <SheetTitle>{t.formTitle}</SheetTitle>
             <SheetDescription>{t.formSubtitle}</SheetDescription>

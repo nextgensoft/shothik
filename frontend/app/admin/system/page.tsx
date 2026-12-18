@@ -1,19 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Sliders,
   Radio,
-  Server,
-  Database,
-  Cpu,
-  ShieldCheck,
-  AlertOctagon,
   RefreshCw,
-  Bell,
-  CheckCircle2,
-  Lock,
   Check,
 } from 'lucide-react';
 import { useAdminAuth } from '@/lib/admin-context';
@@ -30,35 +21,13 @@ export default function AdminSystemPage() {
     queryFn: () => api.getSystemConfig(),
   });
 
-  // Feature Flags State
-  const [featureFlags, setFeatureFlags] = useState({
-    publicSubmissions: true,
-    heatmapPublicLayer: true,
-    citizenFeedback: true,
-    autoNlpTriage: true,
-    rateLimitingStrict: true,
-  });
-
-  // Emergency Banner Broadcast State
-  const [broadcastEnabled, setBroadcastEnabled] = useState(false);
-  const [broadcastText, setBroadcastText] = useState(
-    'Notice: System maintenance scheduled for Sunday 02:00 AM BST. Report submissions remain active.'
-  );
-  const [broadcastLevel, setBroadcastLevel] = useState<'INFO' | 'WARNING' | 'CRITICAL'>('WARNING');
-
-  // Synchronize with fetched config
-  useEffect(() => {
-    if (config) {
-      if (config.broadcast) {
-        setBroadcastEnabled(config.broadcast.enabled);
-        setBroadcastText(config.broadcast.message || '');
-        setBroadcastLevel(config.broadcast.level || 'WARNING');
-      }
-      if (config.featureFlags) {
-        setFeatureFlags(config.featureFlags);
-      }
-    }
-  }, [config]);
+  const [enabledDraft, setBroadcastEnabled] = useState<boolean>();
+  const [messageDraft, setBroadcastText] = useState<string>();
+  const [levelDraft, setBroadcastLevel] = useState<'INFO' | 'WARNING' | 'CRITICAL'>();
+  const broadcastEnabled = enabledDraft ?? config?.broadcast.enabled ?? false;
+  const broadcastText = messageDraft ?? config?.broadcast.message ?? '';
+  const broadcastLevel = levelDraft ?? config?.broadcast.level ?? 'INFO';
+  const featureFlags = config?.featureFlags;
 
   // ── Update Config Mutation ──
   const updateConfigMutation = useMutation({
@@ -72,19 +41,25 @@ export default function AdminSystemPage() {
     }) => {
       return api.updateSystemConfig(payload, adminToken);
     },
-    onSuccess: (res) => {
+    onSuccess: async (res, payload) => {
       showToast(res.message || 'System configuration updated successfully', 'success');
-      queryClient.invalidateQueries({ queryKey: ['admin-system-config'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-system-config'] });
+      if (payload.broadcast) {
+        setBroadcastEnabled(undefined);
+        setBroadcastText(undefined);
+        setBroadcastLevel(undefined);
+      }
       queryClient.invalidateQueries({ queryKey: ['public-system-config'] });
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       showToast(err.message || 'Failed to update configuration', 'error');
     },
   });
 
-  const handleToggleFlag = (key: keyof typeof featureFlags) => {
+  const handleToggleFlag = (key: keyof NonNullable<typeof featureFlags>) => {
+    if (!featureFlags) return;
     const nextFlags = { ...featureFlags, [key]: !featureFlags[key] };
-    setFeatureFlags(nextFlags);
+
     updateConfigMutation.mutate({
       featureFlags: nextFlags,
     });
@@ -101,17 +76,16 @@ export default function AdminSystemPage() {
     });
   };
 
+  if (!config || !featureFlags) return <section role="status"><h1>System settings</h1>{isLoading ? 'Loading settings…' : <><p>Could not load settings.</p><Button onClick={()=>refetch()}>Retry</Button></>}</section>;
   return (
     <div className="space-y-6">
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <span>System Telemetry & Platform Flags</span>
+            <span>System settings</span>
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Manage global feature flags, sitewide emergency alerts, and inspect microservice health.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Choose which features are available and publish a site notice.</p>
         </div>
 
         <Button
@@ -120,63 +94,8 @@ export default function AdminSystemPage() {
           className="text-xs h-8 px-2.5 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300"
         >
           <RefreshCw size={13} className="mr-1.5" />
-          <span>Sync State</span>
+          <span>Refresh</span>
         </Button>
-      </div>
-
-      {/* ── Live Service Telemetry ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-            <span>POSTGRESQL POOL</span>
-            <Database size={15} className="text-emerald-500" />
-          </div>
-          <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            12 / 20 Conn
-          </div>
-          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-sans">
-            Latency: 1.4ms (Healthy)
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-            <span>REDIS CACHE</span>
-            <Cpu size={15} className="text-emerald-500" />
-          </div>
-          <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            97.8% Hit Rate
-          </div>
-          <div className="text-[11px] text-zinc-500 mt-1 font-sans">
-            Memory: 48.2 MB / 512 MB
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-            <span>BACKGROUND QUEUE</span>
-            <Server size={15} className="text-emerald-500" />
-          </div>
-          <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            0 Backlog
-          </div>
-          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-sans">
-            Workers active: 4 nodes
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <div className="flex items-center justify-between text-zinc-500 text-xs mb-2">
-            <span>SECURITY INGRESS</span>
-            <ShieldCheck size={15} className="text-emerald-500" />
-          </div>
-          <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            Enforced
-          </div>
-          <div className="text-[11px] text-zinc-500 mt-1 font-sans">
-            Blocked attempts: 0 in 24h
-          </div>
-        </div>
       </div>
 
       {/* ── Emergency Broadcast Sitewide Banner ── */}
@@ -188,7 +107,7 @@ export default function AdminSystemPage() {
               className={broadcastEnabled ? 'text-rose-500 animate-pulse' : 'text-zinc-400'}
             />
             <h2 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100 uppercase font-mono">
-              Public Emergency Broadcast Banner
+              Site notice
             </h2>
           </div>
 
@@ -198,11 +117,11 @@ export default function AdminSystemPage() {
                 broadcastEnabled ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-500'
               }`}
             >
-              {broadcastEnabled ? 'BROADCAST ACTIVE' : 'OFFLINE'}
+              {broadcastEnabled ? 'Enabled' : 'Off'}
             </span>
             <input
               type="checkbox"
-              id="broadcast-toggle"
+              id="broadcast-toggle" aria-label="Enable site notice"
               checked={broadcastEnabled}
               onChange={(e) => setBroadcastEnabled(e.target.checked)}
               className="w-4 h-4 rounded border-zinc-300 text-zinc-900 cursor-pointer"
@@ -238,7 +157,7 @@ export default function AdminSystemPage() {
                   aria-label="Select broadcast severity level"
                   title="Select broadcast severity level"
                   value={broadcastLevel}
-                  onChange={(e: any) => setBroadcastLevel(e.target.value)}
+                  onChange={(e) => setBroadcastLevel(e.target.value as typeof broadcastLevel)}
                   className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-900 dark:text-zinc-100 font-mono"
                 >
                   <option value="INFO">INFO (Neutral Gray)</option>
@@ -262,7 +181,7 @@ export default function AdminSystemPage() {
               ) : (
                 <>
                   <Check size={13} className="mr-1.5" />
-                  <span>Update Broadcast State</span>
+                  <span>Save notice</span>
                 </>
               )}
             </Button>
@@ -273,14 +192,14 @@ export default function AdminSystemPage() {
       {/* ── Feature Flags & Switches ── */}
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
         <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">
-          GLOBAL FEATURE FLAGS & CAPABILITIES
+          Feature availability
         </div>
 
         <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
           <div className="p-4 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                Public Incident Submissions
+                Complaint submission
               </div>
               <div className="text-[11px] text-zinc-500">
                 Allows citizens to submit new reports via the public portal form.
@@ -302,7 +221,7 @@ export default function AdminSystemPage() {
           <div className="p-4 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                Live Heatmap Visualization
+                Public map
               </div>
               <div className="text-[11px] text-zinc-500">
                 Renders public geospatial hotspot clusters on the map view.
@@ -324,7 +243,7 @@ export default function AdminSystemPage() {
           <div className="p-4 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                Citizen Feedback & Review Engine
+                Community feedback
               </div>
               <div className="text-[11px] text-zinc-500">
                 Collects public feedback ratings and suggestions.
@@ -346,7 +265,7 @@ export default function AdminSystemPage() {
           <div className="p-4 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                Automated NLP Risk Pre-Screening
+                Automated risk review
               </div>
               <div className="text-[11px] text-zinc-500">
                 Scans incoming reports for profanity, spam, and assigns initial risk scoring.

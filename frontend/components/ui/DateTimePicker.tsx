@@ -15,7 +15,7 @@ export function DateTimePicker({
   onChange,
   label,
 }: DateTimePickerProps) {
-  const { lang, toBanglaNumber } = useI18n();
+  const { lang } = useI18n();
 
   // Maximum selectable datetime is right now
   const now = new Date();
@@ -86,15 +86,15 @@ export function DateTimePicker({
       {/* Date & Time Picker Input */}
       <div className="relative flex items-center">
         <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-          <Calendar className="w-4 h-4 text-red-500" />
+          <Calendar className="w-4 h-4 text-emerald-700" />
         </div>
 
         <input
-          type="datetime-local"
+          type="datetime-local" aria-label={label}
           max={maxDateTime}
           value={value ? value.slice(0, 16) : ''}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full pl-10 pr-10 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 font-sans cursor-pointer transition-colors"
+          className="w-full pl-10 pr-10 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-700 font-sans cursor-pointer transition-colors"
         />
 
         {value && (
@@ -119,7 +119,7 @@ export function DateTimePicker({
         <button
           type="button"
           onClick={() => handleDatePreset(0)}
-          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
+          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-emerald-700/10 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
         >
           {lang === 'bn' ? 'আজ' : 'Today'}
         </button>
@@ -127,7 +127,7 @@ export function DateTimePicker({
         <button
           type="button"
           onClick={() => handleDatePreset(1)}
-          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
+          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-emerald-700/10 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
         >
           {lang === 'bn' ? 'গতকাল' : 'Yesterday'}
         </button>
@@ -135,7 +135,7 @@ export function DateTimePicker({
         <button
           type="button"
           onClick={() => handleDatePreset(3)}
-          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
+          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-emerald-700/10 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
         >
           {lang === 'bn' ? '৩ দিন আগে' : '3 days ago'}
         </button>
@@ -143,7 +143,7 @@ export function DateTimePicker({
         <button
           type="button"
           onClick={() => handleDatePreset(7)}
-          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
+          className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-emerald-700/10 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
         >
           {lang === 'bn' ? '১ সপ্তাহ আগে' : '1 week ago'}
         </button>
@@ -171,7 +171,7 @@ export function DateTimePicker({
           className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer flex items-center gap-1"
         >
           <Sun className="w-3 h-3 text-amber-500" />
-          <span>{lang === 'bn' ? 'দুপুর (০২:০০)' : 'Noon (2 PM)'}</span>
+          <span>{lang === 'bn' ? 'দুপুর (০২:০০)' : 'Afternoon (2 PM)'}</span>
         </button>
 
         <button
@@ -195,8 +195,8 @@ export function DateTimePicker({
 
       {/* Selected DateTime Confirmation Pill */}
       {formattedPreview && (
-        <div className="text-[11px] text-red-600 dark:text-red-400 bg-red-500/10 px-2.5 py-1 rounded-md border border-red-500/20 inline-flex items-center gap-1.5 font-medium animate-in fade-in duration-200">
-          <Calendar className="w-3 h-3 text-red-500" />
+        <div className="text-[11px] text-red-600 dark:text-red-400 bg-emerald-700/10 px-2.5 py-1 rounded-md border border-emerald-700/20 inline-flex items-center gap-1.5 font-medium animate-in fade-in duration-200">
+          <Calendar className="w-3 h-3 text-emerald-700" />
           <span>{lang === 'bn' ? `ঘটনার তারিখ ও সময়: ${formattedPreview}` : `Incident Date & Time: ${formattedPreview}`}</span>
         </div>
       )}

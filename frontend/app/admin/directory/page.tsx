@@ -1,6 +1,7 @@
 'use client';
+import { WorkspaceDialog } from '@/components/admin/WorkspaceDialog';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -8,20 +9,12 @@ import {
   Plus,
   Edit2,
   Trash2,
-  CheckCircle2,
-  XCircle,
-  Building2,
-  Phone,
-  Mail,
-  MapPin,
   RefreshCw,
   X,
-  UserCheck,
   ChevronLeft,
   ChevronRight,
   UploadCloud,
   FolderTree,
-  ExternalLink,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAdminAuth } from '@/lib/admin-context';
@@ -47,7 +40,7 @@ export default function AdminDirectoryPage() {
   const limit = 15;
 
   // ── Modal State ──
-  const [officerModalOpen, setOfficerModalOpen] = useState(false);
+  const [officerModalOpen, setOfficerModalOpen] = useState(shouldOpenAdd);
   const [editingOfficer, setEditingOfficer] = useState<DirectoryEntry | null>(null);
   const [deleteConfirmModal, setDeleteConfirmModal] = useState<DirectoryEntry | null>(null);
 
@@ -67,13 +60,6 @@ export default function AdminDirectoryPage() {
     address: '',
     isVerified: true,
   });
-
-  useEffect(() => {
-    if (shouldOpenAdd) {
-      setEditingOfficer(null);
-      setOfficerModalOpen(true);
-    }
-  }, [shouldOpenAdd]);
 
   // ── Locations & Departments Queries ──
   const { data: divisions = [] } = useQuery({
@@ -112,7 +98,7 @@ export default function AdminDirectoryPage() {
   });
 
   // ── Officers Directory Query ──
-  const { data: directoryResponse, isLoading, refetch } = useQuery({
+  const { data: directoryResponse, isLoading } = useQuery({
     queryKey: [
       'admin-directory-grid',
       search,
@@ -158,12 +144,12 @@ export default function AdminDirectoryPage() {
   const toggleVerifyMutation = useMutation({
     mutationFn: ({ id, isVerified }: { id: string; isVerified: boolean }) =>
       api.toggleAdminOfficerVerification(id, isVerified, adminToken),
-    onSuccess: (data) => {
+    onSuccess: () => {
       showToast('Officer verification status updated', 'success');
       queryClient.invalidateQueries({ queryKey: ['admin-directory-grid'] });
       refreshCounters();
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       showToast(err.message || 'Failed to update verification', 'error');
     },
   });
@@ -218,7 +204,7 @@ export default function AdminDirectoryPage() {
       queryClient.invalidateQueries({ queryKey: ['admin-directory-grid'] });
       refreshCounters();
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       showToast(err.message || 'Failed to save officer profile', 'error');
     },
   });
@@ -232,7 +218,7 @@ export default function AdminDirectoryPage() {
       queryClient.invalidateQueries({ queryKey: ['admin-directory-grid'] });
       refreshCounters();
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       showToast(err.message || 'Failed to delete record', 'error');
     },
   });
@@ -240,12 +226,12 @@ export default function AdminDirectoryPage() {
   const handleOpenEdit = (officer: DirectoryEntry) => {
     setEditingOfficer(officer);
     setFormData({
-      divisionId: (officer.upazila as any)?.district?.divisionId || '',
+      divisionId: officer.upazila?.district?.divisionId || '',
       districtId: officer.upazila?.districtId || '',
       upazilaId: officer.upazilaId || '',
       departmentId: officer.departmentId || '',
       officerName: officer.officerName,
-      officerTitle: officer.officerTitle || (officer as any).title || '',
+      officerTitle: officer.officerTitle || officer.title || '',
       office: officer.office || '',
       roomNo: officer.roomNo || '',
       phone: officer.phone || '',
@@ -283,14 +269,12 @@ export default function AdminDirectoryPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2 flex-wrap">
-            <span>Public Officer & Department Registry</span>
+            <span>Officer directory</span>
             <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold border border-zinc-200 dark:border-zinc-700">
               {pagination.totalCount} Indexed
             </span>
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Manage public authority contacts, designations, and verified room locations.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Manage contact details, job titles and office locations.</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -299,7 +283,7 @@ export default function AdminDirectoryPage() {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors min-h-[36px]"
           >
             <UploadCloud size={14} />
-            <span>Bulk CSV</span>
+            <span>Import CSV</span>
           </Link>
 
           <Link
@@ -307,7 +291,7 @@ export default function AdminDirectoryPage() {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors min-h-[36px]"
           >
             <FolderTree size={14} />
-            <span>Geo Tree</span>
+            <span>Locations</span>
           </Link>
 
           <Button
@@ -321,7 +305,7 @@ export default function AdminDirectoryPage() {
       </div>
 
       {/* ── Filters Grid ── */}
-      <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col md:flex-row items-center gap-2.5">
+      <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col xl:flex-row items-center gap-2.5">
         <div className="relative flex-1 w-full">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
           <input
@@ -339,7 +323,7 @@ export default function AdminDirectoryPage() {
           />
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full md:w-auto">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full xl:w-auto">
           <select
             id="admin-directory-division-filter"
             name="divisionFilter"
@@ -384,6 +368,12 @@ export default function AdminDirectoryPage() {
             ))}
           </select>
 
+          <select aria-label="Filter directory by upazila" value={upazilaId} disabled={!districtId}
+            className="px-2 rounded-lg border border-zinc-200 bg-zinc-50 dark:bg-zinc-950 disabled:opacity-50"
+            onChange={e=>{setUpazilaId(e.target.value);setPage(1)}}>
+            <option value="">Upazila</option>
+            {upazilas.map(area=><option key={area.id} value={area.id}>{area.nameEn}</option>)}
+          </select>
           <select
             id="admin-directory-dept-filter"
             name="departmentFilter"
@@ -410,8 +400,8 @@ export default function AdminDirectoryPage() {
             aria-label="Filter directory by verification status"
             title="Filter directory by verification status"
             value={verifiedFilter}
-            onChange={(e: any) => {
-              setVerifiedFilter(e.target.value);
+            onChange={(e) => {
+              setVerifiedFilter(e.target.value as typeof verifiedFilter);
               setPage(1);
             }}
             className="w-full sm:w-28 px-2.5 py-2 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-900 dark:text-zinc-100 font-mono min-h-[40px]"
@@ -426,7 +416,7 @@ export default function AdminDirectoryPage() {
       {/* ── Table Grid with Touch Scroll ── */}
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto touch-manipulation">
-          <table className="w-full text-left border-collapse text-xs min-w-[680px]">
+          <table className="records directory w-full text-left border-collapse text-xs min-w-[680px]">
             <thead>
               <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                 <th className="p-3">OFFICER & TITLE</th>
@@ -463,7 +453,7 @@ export default function AdminDirectoryPage() {
                         {officer.officerName}
                       </div>
                       <div className="text-[11px] text-zinc-500">
-                        {officer.officerTitle || (officer as any).title || 'Officer'}
+                        {officer.officerTitle || officer.title || 'Officer'}
                       </div>
                     </td>
 
@@ -552,11 +542,11 @@ export default function AdminDirectoryPage() {
 
       {/* ── Add / Edit Modal (Mobile Responsive Sheet) ── */}
       {officerModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <WorkspaceDialog side="center" title="Officer profile" onClose={()=>setOfficerModalOpen(false)}>
           <div className="w-full max-w-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
               <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100 font-mono">
-                {editingOfficer ? 'EDIT PUBLIC OFFICER' : 'REGISTER PUBLIC OFFICER'}
+                {editingOfficer ? 'Edit officer' : 'Add officer'}
               </h2>
               <button
                 onClick={() => setOfficerModalOpen(false)}
@@ -575,10 +565,10 @@ export default function AdminDirectoryPage() {
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
+                  <label htmlFor="officer-0" className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
                     OFFICER FULL NAME *
                   </label>
-                  <input
+                  <input id="officer-0"
                     type="text"
                     required
                     value={formData.officerName}
@@ -589,10 +579,10 @@ export default function AdminDirectoryPage() {
                 </div>
 
                 <div>
-                  <label className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
+                  <label htmlFor="officer-1" className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
                     DESIGNATION / TITLE *
                   </label>
-                  <input
+                  <input id="officer-1"
                     type="text"
                     required
                     value={formData.officerTitle}
@@ -712,10 +702,10 @@ export default function AdminDirectoryPage() {
                 </div>
 
                 <div>
-                  <label className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
+                  <label htmlFor="officer-2" className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
                     OFFICE / COMPLEX NAME
                   </label>
-                  <input
+                  <input id="officer-2"
                     type="text"
                     value={formData.office}
                     onChange={(e) => setFormData({ ...formData, office: e.target.value })}
@@ -727,10 +717,10 @@ export default function AdminDirectoryPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
+                  <label htmlFor="officer-3" className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
                     ROOM NUMBER
                   </label>
-                  <input
+                  <input id="officer-3"
                     type="text"
                     value={formData.roomNo}
                     onChange={(e) => setFormData({ ...formData, roomNo: e.target.value })}
@@ -740,10 +730,10 @@ export default function AdminDirectoryPage() {
                 </div>
 
                 <div>
-                  <label className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
+                  <label htmlFor="officer-4" className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
                     OFFICE PHONE / EXT
                   </label>
-                  <input
+                  <input id="officer-4"
                     type="text"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -753,10 +743,10 @@ export default function AdminDirectoryPage() {
                 </div>
 
                 <div>
-                  <label className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
+                  <label htmlFor="officer-5" className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
                     MOBILE NUMBER
                   </label>
-                  <input
+                  <input id="officer-5"
                     type="text"
                     value={formData.mobile}
                     onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
@@ -767,10 +757,10 @@ export default function AdminDirectoryPage() {
               </div>
 
               <div>
-                <label className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
+                <label htmlFor="officer-6" className="block font-mono text-zinc-600 dark:text-zinc-400 mb-1 font-semibold">
                   OFFICIAL EMAIL ADDRESS
                 </label>
-                <input
+                <input id="officer-6"
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -811,12 +801,12 @@ export default function AdminDirectoryPage() {
               </div>
             </form>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {/* ── Delete Confirmation Modal ── */}
       {deleteConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <WorkspaceDialog side="center" title="Delete officer" onClose={()=>setDeleteConfirmModal(null)}>
           <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl">
             <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-2">
               Delete Officer Record?
@@ -846,7 +836,7 @@ export default function AdminDirectoryPage() {
               </Button>
             </div>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
     </div>
   );

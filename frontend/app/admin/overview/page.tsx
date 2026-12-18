@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -8,15 +7,12 @@ import {
   Users,
   CheckCircle2,
   Clock,
-  TrendingUp,
-  AlertTriangle,
   ArrowRight,
   RefreshCw,
   FileText,
   Activity,
   Layers,
   MapPin,
-  ExternalLink,
   MessageSquareHeart,
   ChevronRight,
   Banknote,
@@ -67,11 +63,8 @@ export default function AdminOverviewPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-              Operations Center
+              Overview
             </h1>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-500/20">
-              ONLINE
-            </span>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
             Logged in as <span className="font-semibold text-zinc-800 dark:text-zinc-200">{adminUser?.email}</span> ({adminUser?.role})
@@ -84,17 +77,17 @@ export default function AdminOverviewPage() {
             className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-xs min-h-[38px]"
           >
             <ShieldAlert size={14} />
-            <span>Launch Triage ({counters.pendingReports})</span>
+            <span>Review reports ({counters.pendingReports})</span>
           </Link>
         </div>
       </div>
 
       {/* ── Key Metrics Grid (5 columns on desktop) ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-4">
         {/* Metric 1: Pending Triage */}
         <div className="p-3 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-1.5">
-            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">PENDING TRIAGE</span>
+            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">Pending reports</span>
             <Clock size={15} className="text-amber-500 shrink-0" />
           </div>
           <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
@@ -104,14 +97,14 @@ export default function AdminOverviewPage() {
             <span className="text-[10px] sm:text-xs text-amber-600 dark:text-amber-400 font-medium truncate">Needs Review</span>
           </div>
           <div className="mt-1.5 text-[10px] sm:text-[11px] text-zinc-500 truncate">
-            Median MTTR: <span className="font-mono font-medium">14m</span>
+            Awaiting review
           </div>
         </div>
 
         {/* Metric 2: Total Indexed Reports */}
         <div className="p-3 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-1.5">
-            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">TOTAL INCIDENTS</span>
+            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">Total reports</span>
             <FileText size={15} className="text-zinc-400 shrink-0" />
           </div>
           <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
@@ -121,14 +114,14 @@ export default function AdminOverviewPage() {
             <span className="text-[10px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-medium truncate">All Time</span>
           </div>
           <div className="mt-1.5 text-[10px] sm:text-[11px] text-zinc-500 truncate">
-            Resolution rate: <span className="font-mono font-medium">89.4%</span>
+            All statuses
           </div>
         </div>
 
         {/* Metric 3: Documented Bribery BDT */}
         <div className="p-3 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-1.5">
-            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">TOTAL BRIBERY (BDT)</span>
+            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">Reported amount</span>
             <Banknote size={15} className="text-emerald-500 shrink-0" />
           </div>
           <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
@@ -144,7 +137,7 @@ export default function AdminOverviewPage() {
         {/* Metric 4: Active Officers */}
         <div className="p-3 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-1.5">
-            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">OFFICERS</span>
+            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">Officers</span>
             <Users size={15} className="text-zinc-400 shrink-0" />
           </div>
           <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
@@ -161,7 +154,7 @@ export default function AdminOverviewPage() {
         {/* Metric 5: Citizen Feedback */}
         <div className="p-3 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs col-span-2 lg:col-span-1">
           <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 mb-1.5">
-            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">CITIZEN VOICE</span>
+            <span className="text-[10px] sm:text-xs font-semibold font-mono truncate">Feedback</span>
             <MessageSquareHeart size={15} className="text-zinc-400 shrink-0" />
           </div>
           <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
@@ -171,7 +164,7 @@ export default function AdminOverviewPage() {
             <span className="text-[10px] sm:text-xs text-amber-600 dark:text-amber-400 font-medium truncate">Pending</span>
           </div>
           <div className="mt-1.5 text-[10px] sm:text-[11px] text-zinc-500 truncate">
-            Satisfaction: <span className="font-mono font-medium">4.8 / 5.0</span>
+            Awaiting review
           </div>
         </div>
       </div>
@@ -183,7 +176,7 @@ export default function AdminOverviewPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <h2 className="text-xs sm:text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100 font-mono uppercase">
-                Urgent Incident Backlog
+                Reports awaiting review
               </h2>
               <span className="text-[11px] font-mono px-2 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                 {pendingList.length} items
@@ -193,7 +186,7 @@ export default function AdminOverviewPage() {
               href="/admin/reports"
               className="text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 flex items-center gap-1"
             >
-              <span>View Data Grid</span>
+              <span>All reports</span>
               <ChevronRight size={14} />
             </Link>
           </div>
@@ -202,7 +195,7 @@ export default function AdminOverviewPage() {
             {loadingReports ? (
               <div className="p-8 text-center text-xs font-mono text-zinc-500">
                 <RefreshCw size={16} className="animate-spin mx-auto mb-2" />
-                LOADING INCIDENT STREAM...
+                Loading reports…
               </div>
             ) : pendingList.length === 0 ? (
               <div className="p-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
@@ -323,26 +316,7 @@ export default function AdminOverviewPage() {
             </Link>
           </div>
 
-          {/* System Telemetry Box */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
-            <div className="text-xs font-bold font-mono text-zinc-700 dark:text-zinc-300 uppercase">
-              Operational Telemetry
-            </div>
-            <div className="space-y-1.5 text-[11px] font-mono text-zinc-500">
-              <div className="flex justify-between">
-                <span>Database Pool</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">12 / 20 Active</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Redis Hit Rate</span>
-                <span className="text-zinc-700 dark:text-zinc-300 font-semibold">97.8%</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Ingress Rate Limiter</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Normal</span>
-              </div>
-            </div>
-          </div>
+          <Link className="opsShortcut" href="/admin/feedback">Community feedback <span>{counters.pendingFeedback} pending</span></Link>
         </div>
       </div>
     </div>

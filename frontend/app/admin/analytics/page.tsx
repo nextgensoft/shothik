@@ -1,22 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  BarChart3,
-  MapPin,
-  TrendingUp,
   Download,
   Flame,
-  Building2,
-  Calendar,
-  Layers,
   ExternalLink,
-  ShieldCheck,
   RefreshCw,
   Banknote,
   Scale,
-  Globe2,
   PieChart,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -46,7 +38,7 @@ export default function AdminAnalyticsPage() {
 
   const points = heatmapData?.points || [];
   const totalReports = heatmapData?.meta?.totalReports || financialStats?.macro?.totalReports || 0;
-  const activeUpazilas = heatmapData?.meta?.activeUpazilas || 0;
+  const activeUpazilas = points.filter(point=>point.reportCount>0).length;
 
   const totalBribe = financialStats?.macro?.totalBribeAmount || 0;
   const avgBribe = financialStats?.macro?.avgBribeAmount || 0;
@@ -81,11 +73,9 @@ export default function AdminAnalyticsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <span>Analytics & Forensic Intelligence</span>
+            <span>Report analytics</span>
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Territorial incident density, financial bribery forensics, and departmental extortion analysis.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{loadingHeatmap ? 'Loading reports…' : totalReports+' reports across '+activeUpazilas+' active upazilas'}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -112,24 +102,24 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
           <div className="text-[11px] font-mono font-semibold text-zinc-500 mb-1 flex items-center justify-between">
-            <span>TOTAL BRIBERY</span>
+            <span>Reported payments</span>
             <Banknote size={14} className="text-emerald-500" />
           </div>
           <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
             ৳{totalBribe.toLocaleString('en-IN')}
           </div>
-          <div className="mt-1 text-[11px] text-zinc-500">Documented citizen extortion</div>
+          <div className="mt-1 text-[11px] text-zinc-500">Total in taka</div>
         </div>
 
         <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
           <div className="text-[11px] font-mono font-semibold text-zinc-500 mb-1 flex items-center justify-between">
-            <span>AVG PER INCIDENT</span>
+            <span>Average payment</span>
             <Scale size={14} className="text-amber-500" />
           </div>
           <div className="text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
             ৳{avgBribe.toLocaleString('en-IN')}
           </div>
-          <div className="mt-1 text-[11px] text-zinc-500">Per citizen extortion demand</div>
+          <div className="mt-1 text-[11px] text-zinc-500">Per report with a payment</div>
         </div>
 
         <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
@@ -161,7 +151,7 @@ export default function AdminAnalyticsPage() {
           <div className="flex items-center gap-2">
             <Scale size={16} className="text-amber-500 shrink-0" />
             <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase">
-              Department Extortion Forensics & National Bribery Share
+              Reported payments by office
             </span>
           </div>
           <span className="text-[11px] font-mono text-zinc-400">
@@ -252,7 +242,7 @@ export default function AdminAnalyticsPage() {
           <div className="flex items-center gap-2">
             <Flame size={16} className="text-amber-500 shrink-0" />
             <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase">
-              Top Incident Hotspots (Upazilas & Districts)
+              Areas with the most reports
             </span>
           </div>
 

@@ -24,7 +24,6 @@ import { Header } from '@/components/common/Header';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
 import { BottomNav } from '@/components/common/BottomNav';
 import { BangladeshMap } from '@/components/map/BangladeshMap';
-import { Button } from '@/components/ui/Button';
 
 export default function HeatmapObservatoryPage() {
   const { lang, toBanglaNumber } = useI18n();
@@ -253,9 +252,9 @@ export default function HeatmapObservatoryPage() {
       <Header />
 
       {/* ── Main Container (Fluid Full Screen with Ultra-wide Optimization) ── */}
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
+      <main className="publicPage heatmap flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
         {/* ── Hero & Platform Stats Ledger (Includes Macro Financial Extortion Metrics) ── */}
-        <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#131929] dark:bg-linear-to-b dark:from-[#131929] dark:to-[#0B0F17] border border-slate-200 dark:border-white/10 p-6 sm:p-8 shadow-sm dark:shadow-2xl">
+        <section className="dataHead relative overflow-hidden rounded-2xl bg-white dark:bg-[#131929] dark:bg-linear-to-b dark:from-[#131929] dark:to-[#0B0F17] border border-slate-200 dark:border-white/10 p-6 sm:p-8 shadow-sm dark:shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-red-500/5 dark:bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -267,11 +266,11 @@ export default function HeatmapObservatoryPage() {
             </div>
 
             {/* Quick Financial & Operational Stats Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full lg:w-auto shrink-0">
+            <div className="totals grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full lg:w-auto shrink-0">
               <div className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
                 <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold flex items-center gap-1.5">
                   <Banknote className="w-4 h-4 text-emerald-500" />
-                  {lang === 'bn' ? 'মোট নথিভুক্ত ঘুষ/ক্ষতি' : 'Total Extorted BDT'}
+                  {lang === 'bn' ? 'মোট নথিভুক্ত ঘুষ/ক্ষতি' : 'Reported payments'}
                 </span>
                 <span className="text-2xl sm:text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-2">
                   ৳{toBanglaNumber(macroTotalBribe.toLocaleString('en-IN'))}
@@ -284,7 +283,7 @@ export default function HeatmapObservatoryPage() {
 
               <div className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
                 <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold">
-                  {lang === 'bn' ? 'গড় ঘুষের পরিমাণ' : 'Avg Demand / Incident'}
+                  {lang === 'bn' ? 'গড় ঘুষের পরিমাণ' : 'Average payment'}
                 </span>
                 <span className="text-2xl sm:text-3xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-2">
                   ৳{toBanglaNumber(macroAvgBribe.toLocaleString('en-IN'))}
@@ -296,7 +295,7 @@ export default function HeatmapObservatoryPage() {
 
               <div className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
                 <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold">
-                  {lang === 'bn' ? 'আর্থিক চাঁদাবাজির হার' : 'Bribery Incidents'}
+                  {lang === 'bn' ? 'আর্থিক চাঁদাবাজির হার' : 'Payment rate'}
                 </span>
                 <span className="text-2xl sm:text-3xl font-bold font-mono text-purple-600 dark:text-purple-400 mt-2">
                   {toBanglaNumber(macroBribePercentage)}%
@@ -316,7 +315,7 @@ export default function HeatmapObservatoryPage() {
                   </div>
                 </div>
                 <span className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  {lang === 'bn' ? '৬৪ জেলায় বিস্তৃত' : 'Across 64 Districts'}
+                  {lang === 'bn' ? '৬৪ জেলায় বিস্তৃত' : 'Nationwide'}
                 </span>
               </div>
             </div>
@@ -326,7 +325,7 @@ export default function HeatmapObservatoryPage() {
           <div className="mt-6 pt-4 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#0B0F17] p-1.5 rounded-xl border border-slate-200 dark:border-white/10">
               <button
-                onClick={() => setActiveViewTab('map')}
+                aria-pressed={activeViewTab === 'map'} onClick={() => setActiveViewTab('map')}
                 className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                   activeViewTab === 'map'
                     ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm'
@@ -334,11 +333,11 @@ export default function HeatmapObservatoryPage() {
                 }`}
               >
                 <MapPin className="w-4 h-4 text-red-500 shrink-0" />
-                <span>{lang === 'bn' ? 'ভৌগোলিক মানচিত্র' : 'Territorial Map'}</span>
+                <span>{lang === 'bn' ? 'মানচিত্র' : 'Map'}</span>
               </button>
 
               <button
-                onClick={() => setActiveViewTab('extortion-barometer')}
+                aria-pressed={activeViewTab === 'extortion-barometer'} onClick={() => setActiveViewTab('extortion-barometer')}
                 className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                   activeViewTab === 'extortion-barometer'
                     ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm'
@@ -346,14 +345,12 @@ export default function HeatmapObservatoryPage() {
                 }`}
               >
                 <Scale className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>{lang === 'bn' ? 'দপ্তরভিত্তিক চাঁদাবাজি ব্যারোমিটার' : 'Department Extortion Barometer'}</span>
-                <span className="px-2 py-0.5 rounded-full text-xs bg-red-500/20 text-red-500 font-mono font-bold">
-                  {lang === 'bn' ? 'নতুন' : 'NEW'}
-                </span>
+                <span>{lang === 'bn' ? 'দপ্তর' : 'Offices'}</span>
+
               </button>
 
               <button
-                onClick={() => setActiveViewTab('divisions')}
+                aria-pressed={activeViewTab === 'divisions'} onClick={() => setActiveViewTab('divisions')}
                 className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                   activeViewTab === 'divisions'
                     ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm'
@@ -361,13 +358,13 @@ export default function HeatmapObservatoryPage() {
                 }`}
               >
                 <Globe2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{lang === 'bn' ? 'বিভাগ ও জেলা পরিসংখ্যান' : 'Division & District Ledgers'}</span>
+                <span>{lang === 'bn' ? 'অঞ্চল' : 'Regions'}</span>
               </button>
             </div>
 
             <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 flex items-center gap-2 font-mono font-semibold">
               <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>{lang === 'bn' ? 'সর্বোচ্চ একক নথিভুক্ত ঘুষ:' : 'Max Incident Recorded:'}</span>
+              <span>{lang === 'bn' ? 'সর্বোচ্চ একক নথিভুক্ত ঘুষ:' : 'Largest reported payment'}</span>
               <span className="font-mono font-bold text-red-600 dark:text-red-400 text-sm sm:text-base">
                 ৳{toBanglaNumber(macroMaxBribe.toLocaleString('en-IN'))}
               </span>
@@ -465,13 +462,13 @@ export default function HeatmapObservatoryPage() {
                   <div>
                     <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
                       {lang === 'bn'
-                        ? `${activeDistrictData.nameBn} জেলা অপরাধ ও আর্থিক খতিয়ান`
-                        : `${activeDistrictData.nameEn} District Forensic & Financial Dossier`}
+                        ? `${activeDistrictData.nameBn} জেলার অভিযোগ`
+                        : `${activeDistrictData.nameEn} district reports`}
                     </h2>
                     <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-0.5">
                       {lang === 'bn'
-                        ? `${activeDistrictData.divisionBn} বিভাগীয় অঞ্চল গোয়েন্দা খতিয়ান`
-                        : `${activeDistrictData.divisionEn} Division Forensic Intelligence Record`}
+                        ? `${activeDistrictData.divisionBn} বিভাগ`
+                        : `${activeDistrictData.divisionEn} Division`}
                     </p>
                   </div>
                 </div>
@@ -578,17 +575,16 @@ export default function HeatmapObservatoryPage() {
                       </div>
                     )}
 
-                    {/* CTA: File Incident in this District */}
+                    {/* CTA: File a report in this District */}
                     <div className="pt-2">
-                      <Link href={`/report?district=${encodeURIComponent(activeDistrictData.nameEn)}`}>
-                        <Button variant="signal" size="lg" className="w-full justify-center shadow-lg shadow-red-600/20 text-sm sm:text-base font-bold">
+                      <Link className="cta w-full" href={`/report?district=${encodeURIComponent(activeDistrictData.nameBn)}&division=${encodeURIComponent(activeDistrictData.divisionBn)}`}>
+
                           <Plus className="w-4 h-4 mr-2" />
                           <span>
                             {lang === 'bn'
                               ? `${activeDistrictData.nameBn} জেলায় নতুন অভিযোগ দাখিল করুন`
                               : `File New Complaint in ${activeDistrictData.nameEn}`}
                           </span>
-                        </Button>
                       </Link>
                     </div>
                   </div>
@@ -602,7 +598,7 @@ export default function HeatmapObservatoryPage() {
                         <Clock className="w-4 h-4 text-red-500 shrink-0" />
                         <span>
                           {lang === 'bn'
-                            ? `${activeDistrictData.nameBn} জেলার সাম্প্রতিক ঘটনা খতিয়ান`
+                            ? `${activeDistrictData.nameBn} জেলার সাম্প্রতিক অভিযোগ`
                             : `Recent Incidents in ${activeDistrictData.nameEn}`}
                         </span>
                       </h3>
@@ -767,7 +763,7 @@ export default function HeatmapObservatoryPage() {
 
                           <div>
                             <span className="text-xs text-slate-500 dark:text-slate-400 uppercase font-mono block">
-                              {lang === 'bn' ? 'গড় দাবি' : 'Avg Demand'}
+                              {lang === 'bn' ? 'গড় দাবি' : 'Average payment'}
                             </span>
                             <span className="font-mono font-bold text-sm sm:text-base text-amber-600 dark:text-amber-400">
                               ৳{toBanglaNumber(dept.avgBribeAmount.toLocaleString('en-IN'))}

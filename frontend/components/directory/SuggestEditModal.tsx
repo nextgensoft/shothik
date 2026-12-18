@@ -81,9 +81,9 @@ export function SuggestEditModal({ entry, isOpen, onClose }: SuggestEditModalPro
 
   return (
     <Sheet open={isOpen} onOpenChange={handleClose}>
-      <SheetContent side="center">
+      <SheetContent side="center" className="editOffice sm:max-w-2xl">
         <SheetHeader>
-          <div className="flex items-center gap-2 text-cyan-400">
+          <div className="flex items-center gap-2 text-emerald-400">
             <Edit3 className="w-5 h-5" />
             <SheetTitle>{t.suggestModalTitle}</SheetTitle>
           </div>
@@ -111,124 +111,124 @@ export function SuggestEditModal({ entry, isOpen, onClose }: SuggestEditModalPro
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                <label htmlFor="suggest-0" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                   {t.suggestName}
                 </label>
-                <input
+                <input id="suggest-0"
                   type="text"
                   value={suggestedName}
                   onChange={(e) => setSuggestedName(e.target.value)}
                   placeholder={entry.officerName}
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-sans"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                <label htmlFor="suggest-1" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                   {t.suggestTitle}
                 </label>
-                <input
+                <input id="suggest-1"
                   type="text"
                   value={suggestedTitle}
                   onChange={(e) => setSuggestedTitle(e.target.value)}
                   placeholder={entry.officerTitle || entry.title || ''}
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-sans"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                <label htmlFor="suggest-2" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                   {lang === 'bn' ? 'কার্যালয় / দপ্তর' : 'Office / Building'}
                 </label>
-                <input
+                <input id="suggest-2"
                   type="text"
                   value={suggestedOffice}
                   onChange={(e) => setSuggestedOffice(e.target.value)}
                   placeholder={entry.office || (lang === 'bn' ? 'যেমন: ডিসি অফিস' : 'e.g. DC Office')}
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-sans"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                <label htmlFor="suggest-3" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                   {lang === 'bn' ? 'কক্ষ নম্বর' : 'Room No'}
                 </label>
-                <input
+                <input id="suggest-3"
                   type="text"
                   value={suggestedRoomNo}
                   onChange={(e) => setSuggestedRoomNo(e.target.value)}
                   placeholder={entry.roomNo || 'e.g. ১০২'}
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                <label htmlFor="suggest-4" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                   {lang === 'bn' ? 'ফোন (অফিস)' : 'Office Phone'}
                 </label>
-                <input
+                <input id="suggest-4"
                   type="text"
                   value={suggestedPhone}
                   onChange={(e) => setSuggestedPhone(e.target.value)}
                   placeholder={entry.phone || '০২-XXXXXXX'}
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                <label htmlFor="suggest-5" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                   {lang === 'bn' ? 'মোবাইল' : 'Mobile'}
                 </label>
-                <input
+                <input id="suggest-5"
                   type="text"
                   value={suggestedMobile}
                   onChange={(e) => setSuggestedMobile(e.target.value)}
                   placeholder={entry.mobile || '০১XXXXXXXXX'}
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                <label htmlFor="suggest-6" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                   {lang === 'bn' ? 'ইমেইল' : 'Email'}
                 </label>
-                <input
+                <input id="suggest-6"
                   type="email"
                   value={suggestedEmail}
                   onChange={(e) => setSuggestedEmail(e.target.value)}
                   placeholder={entry.email || 'name@domain.gov.bd'}
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+              <label htmlFor="suggest-7" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                 {lang === 'bn' ? 'অফিসের ঠিকানা' : 'Office Address'}
               </label>
-              <input
+              <input id="suggest-7"
                 type="text"
                 value={suggestedAddress}
                 onChange={(e) => setSuggestedAddress(e.target.value)}
                 placeholder={entry.address || ''}
-                className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-sans"
+                className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+              <label htmlFor="suggest-8" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
                 {t.suggestReason}
               </label>
-              <textarea
+              <textarea id="suggest-8"
                 rows={2}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder={lang === 'bn' ? 'যেমন: গত সপ্তাহে নতুন কর্মকর্তা যোগদান করেছেন...' : 'e.g. New officer joined last week...'}
-                className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-none font-sans"
+                className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-[#121824] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none font-sans"
               />
             </div>
 

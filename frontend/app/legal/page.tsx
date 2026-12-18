@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { Scale, ArrowLeft, Lock, BadgeCheck, ShieldAlert } from 'lucide-react';
+import { Lock, BadgeCheck, ShieldAlert } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { Header } from '@/components/common/Header';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
@@ -21,24 +20,8 @@ export default function LegalPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      <main className="publicPage legal flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
 
-        {/* Navigation & Breadcrumb */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors bg-white dark:bg-[#121824] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm"
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>{lang === 'bn' ? 'হোমপেজে ফিরে যান' : 'Back to Home'}</span>
-          </Link>
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs sm:text-sm font-mono font-bold border border-indigo-500/20">
-            <Scale className="w-4 h-4" />
-            <span>{lang === 'bn' ? 'আইনি সম্মতি ও কাঠামো' : 'Legal Compliance'}</span>
-          </div>
-        </div>
-
-        {/* Hero Section */}
         <div className="pageIntro banner">
             <h1>{lang === 'bn' ? 'জনস্বার্থে তথ্য প্রকাশ' : 'Public interest disclosures'}</h1>
             <p>{lang === 'bn' ? 'অভিযোগ জানানোর আগে আপনার অধিকার ও দায়িত্ব সম্পর্কে জেনে নিন।' : 'Read about your rights and responsibilities when sharing a report.'}</p>

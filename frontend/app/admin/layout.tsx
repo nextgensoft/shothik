@@ -11,7 +11,7 @@ import { AdminAuthGate } from '@/components/admin/AdminAuthGate';
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 
 function AdminShell({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoadingAuth, toast } = useAdminAuth();
+  const { isAuthenticated, isLoadingAuth, toast, isCommandPaletteOpen } = useAdminAuth();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const pathname = usePathname();
 
@@ -22,9 +22,9 @@ function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (isLoadingAuth) {
     return (
-      <div className="min-h-screen w-full bg-zinc-950 flex flex-col items-center justify-center text-zinc-400 font-mono text-xs gap-3">
+      <div className="min-h-screen w-full bg-[var(--sky)] flex flex-col items-center justify-center text-[var(--ink)] text-sm gap-3">
         <div className="w-6 h-6 border-2 border-zinc-700 border-t-zinc-200 rounded-full animate-spin" />
-        <span>AUTHENTICATING SECURE SESSION...</span>
+        <span>Checking your session…</span>
       </div>
     );
   }
@@ -34,7 +34,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-row antialiased">
+    <div className="ops min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-row antialiased">
       {/* Persistent Left Sidebar */}
       <AdminSidebar
         isCollapsed={isSidebarCollapsed}
@@ -45,7 +45,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         <AdminHeader />
 
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-7 safe-area-bottom flex flex-col justify-between">
+        <main key={pathname} className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-7 safe-area-bottom flex flex-col justify-between">
           <div className="max-w-7xl w-full mx-auto space-y-4 sm:space-y-6 flex-1">{children}</div>
           <div className="max-w-7xl w-full mx-auto">
             <AdminFooter />
@@ -54,11 +54,11 @@ function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Global Command Palette */}
-      <CommandPalette />
+      {isCommandPaletteOpen && <CommandPalette />}
 
       {/* Toast Notification Container */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 duration-200">
+        <div role="status" className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 duration-200">
           <div
             className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium shadow-2xl border ${
               toast.type === 'error'

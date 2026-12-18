@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Phone,
   Smartphone,
@@ -40,8 +40,8 @@ export function DirectoryCard({ entry, onSuggestEdit }: DirectoryCardProps) {
     <Card hoverEffect className="p-5 sm:p-6 flex flex-col justify-between gap-4 group">
       <div className="space-y-3.5">
         {/* Header: Department & Upazila */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
-          <div className="flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400 font-bold truncate">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
+          <div className="flex items-center gap-1.5 text-sm text-emerald-800 dark:text-emerald-300 font-bold truncate">
             <Building2 className="w-4 h-4 shrink-0" />
             <span className="truncate">
               {entry.department
@@ -53,10 +53,10 @@ export function DirectoryCard({ entry, onSuggestEdit }: DirectoryCardProps) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1 text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            {entry.isVerified && <span className="inline-flex items-center gap-1 text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <Check className="w-3 h-3" />
               <span>{lang === 'bn' ? 'যাচাইকৃত' : 'Verified'}</span>
-            </span>
+            </span>}
 
             {entry.upazila && (
               <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-semibold">
@@ -73,7 +73,7 @@ export function DirectoryCard({ entry, onSuggestEdit }: DirectoryCardProps) {
             <UserCheck className="w-6 h-6 text-emerald-500" />
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white group-hover:text-red-500 transition-colors leading-snug">
+            <h4 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white group-hover:text-emerald-700 transition-colors leading-snug">
               {entry.officerName}
             </h4>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium mt-0.5 leading-relaxed font-sans">
@@ -154,12 +154,12 @@ export function DirectoryCard({ entry, onSuggestEdit }: DirectoryCardProps) {
             <button
               type="button"
               onClick={() => copyToClipboard(entry.mobile!, 'mobile')}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-mono font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all active:scale-95 cursor-pointer"
               title="Copy Mobile"
             >
               {copiedType === 'mobile' ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-cyan-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{t.copied}</span>
                 </>
               ) : (
@@ -184,7 +184,7 @@ export function DirectoryCard({ entry, onSuggestEdit }: DirectoryCardProps) {
           variant="ghost"
           size="sm"
           onClick={() => onSuggestEdit(entry)}
-          className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 gap-1.5 p-2 ml-auto"
+          className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 gap-1.5 p-2 ml-auto"
           title={t.suggestEdit}
         >
           <Edit3 className="w-4 h-4" />

@@ -1,6 +1,7 @@
 'use client';
+import { WorkspaceDialog } from '@/components/admin/WorkspaceDialog';
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Search,
@@ -19,7 +20,6 @@ import {
   Plus,
   RefreshCw,
   X,
-  ArrowRight,
 } from 'lucide-react';
 import { useAdminAuth } from '@/lib/admin-context';
 import { useTheme } from '@/lib/theme';
@@ -43,20 +43,12 @@ export function CommandPalette() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (isCommandPaletteOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [isCommandPaletteOpen]);
-
   const items: CommandItem[] = useMemo(
     () => [
       // Navigation
       {
         id: 'nav-overview',
-        title: 'Go to Operations Overview',
+        title: 'Overview',
         category: 'NAVIGATION',
         icon: LayoutDashboard,
         shortcut: 'G O',
@@ -64,7 +56,7 @@ export function CommandPalette() {
       },
       {
         id: 'nav-reports',
-        title: 'Go to Incident Reports & Triage',
+        title: 'Report queue',
         category: 'NAVIGATION',
         icon: ShieldAlert,
         shortcut: 'G R',
@@ -72,7 +64,7 @@ export function CommandPalette() {
       },
       {
         id: 'nav-directory',
-        title: 'Go to Officers Directory',
+        title: 'Officer directory',
         category: 'NAVIGATION',
         icon: Users,
         shortcut: 'G D',
@@ -80,21 +72,21 @@ export function CommandPalette() {
       },
       {
         id: 'nav-hierarchy',
-        title: 'Go to Geographic Hierarchy (Div/Dist/Upazila)',
+        title: 'Locations',
         category: 'NAVIGATION',
         icon: FolderTree,
         onSelect: () => router.push('/admin/directory/hierarchy'),
       },
       {
         id: 'nav-import',
-        title: 'Go to Bulk CSV Importer',
+        title: 'Import officers',
         category: 'NAVIGATION',
         icon: UploadCloud,
         onSelect: () => router.push('/admin/directory/import'),
       },
       {
         id: 'nav-feedback',
-        title: 'Go to Citizen Feedback Moderation',
+        title: 'Community feedback',
         category: 'NAVIGATION',
         icon: MessageSquareHeart,
         shortcut: 'G F',
@@ -102,7 +94,7 @@ export function CommandPalette() {
       },
       {
         id: 'nav-analytics',
-        title: 'Go to Analytics & Heatmap Intelligence',
+        title: 'Report analytics',
         category: 'NAVIGATION',
         icon: BarChart3,
         shortcut: 'G A',
@@ -110,14 +102,14 @@ export function CommandPalette() {
       },
       {
         id: 'nav-governance',
-        title: 'Go to Audit Logs & RBAC',
+        title: 'Access and audit log',
         category: 'NAVIGATION',
         icon: ScrollText,
         onSelect: () => router.push('/admin/governance'),
       },
       {
         id: 'nav-system',
-        title: 'Go to System Settings & Telemetry',
+        title: 'System settings',
         category: 'NAVIGATION',
         icon: Sliders,
         shortcut: 'G S',
@@ -127,7 +119,7 @@ export function CommandPalette() {
       // Actions
       {
         id: 'act-add-officer',
-        title: 'Add New Public Officer Profile',
+        title: 'Add an officer',
         category: 'ACTIONS',
         icon: Plus,
         onSelect: () => {
@@ -136,7 +128,7 @@ export function CommandPalette() {
       },
       {
         id: 'act-refresh',
-        title: 'Force Invalidate & Refresh All Cache',
+        title: 'Refresh data',
         category: 'ACTIONS',
         icon: RefreshCw,
         onSelect: async () => {
@@ -154,7 +146,7 @@ export function CommandPalette() {
       },
       {
         id: 'act-public-portal',
-        title: 'Open Public Portal in New Tab',
+        title: 'Public website (new tab)',
         category: 'SYSTEM',
         icon: ExternalLink,
         onSelect: () => window.open('/', '_blank'),
@@ -172,9 +164,10 @@ export function CommandPalette() {
     );
   }, [items, query]);
 
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
+  React.useEffect(()=>{
+    const current=filteredItems[selectedIndex];
+    if(current)document.getElementById('command-'+current.id)?.scrollIntoView({block:'nearest'});
+  },[selectedIndex,filteredItems]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -198,7 +191,7 @@ export function CommandPalette() {
   if (!isCommandPaletteOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 p-4 sm:p-6 animate-in fade-in duration-150">
+    <WorkspaceDialog side="center" title="Search workspace" onClose={()=>setCommandPaletteOpen(false)}>
       <div
         className="w-full max-w-xl bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
@@ -210,13 +203,13 @@ export function CommandPalette() {
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            role="combobox" aria-expanded="true" aria-controls="command-list" aria-activedescendant={filteredItems[selectedIndex]?'command-'+filteredItems[selectedIndex].id:undefined} aria-label="Find a command" onChange={(e) => {setQuery(e.target.value);setSelectedIndex(0)}}
             onKeyDown={handleKeyDown}
             placeholder="Type a command or jump to page..."
             className="flex-1 bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
           />
           <button
-            onClick={() => setCommandPaletteOpen(false)}
+            aria-label="Close search" onClick={() => setCommandPaletteOpen(false)}
             className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
           >
             <X size={16} />
@@ -224,7 +217,7 @@ export function CommandPalette() {
         </div>
 
         {/* Results List */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        <div role="listbox" id="command-list" aria-label="Commands" className="flex-1 overflow-y-auto p-2 space-y-1">
           {filteredItems.length === 0 ? (
             <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
               No matching commands found.
@@ -237,6 +230,7 @@ export function CommandPalette() {
               return (
                 <div
                   key={item.id}
+                  role="option" aria-selected={isSelected} id={'command-'+item.id}
                   onClick={() => {
                     item.onSelect();
                     setCommandPaletteOpen(false);
@@ -295,9 +289,9 @@ export function CommandPalette() {
             <span>↵ Select</span>
             <span>ESC Close</span>
           </div>
-          <span>shothik.ops command bar</span>
+          <span>Shothik admin</span>
         </div>
       </div>
-    </div>
+        </WorkspaceDialog>
   );
 }

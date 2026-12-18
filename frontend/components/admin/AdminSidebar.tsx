@@ -1,5 +1,7 @@
 'use client';
+import { WorkspaceDialog } from '@/components/admin/WorkspaceDialog';
 
+import { Logo } from '@/components/common/Logo';
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -15,7 +17,6 @@ import {
   Sliders,
   ChevronLeft,
   ChevronRight,
-  Shield,
   ExternalLink,
   LogOut,
   Command,
@@ -70,31 +71,31 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
           count: null,
         },
         {
-          label: 'Reports & Triage',
+          label: 'Report queue',
           href: '/admin/reports',
           icon: ShieldAlert,
           count: counters.pendingReports > 0 ? counters.pendingReports : null,
-          badgeAlert: counters.criticalIncidents > 0,
+
         },
       ],
     },
     {
-      title: 'REGISTRY & CMS',
+      title: 'DIRECTORY',
       items: [
         {
-          label: 'Officers Directory',
+          label: 'Officers',
           href: '/admin/directory',
           icon: Users,
           count: counters.unverifiedOfficers > 0 ? counters.unverifiedOfficers : null,
         },
         {
-          label: 'Geo Hierarchy',
+          label: 'Locations',
           href: '/admin/directory/hierarchy',
           icon: FolderTree,
           count: null,
         },
         {
-          label: 'Bulk CSV Import',
+          label: 'Import officers',
           href: '/admin/directory/import',
           icon: UploadCloud,
           count: null,
@@ -105,7 +106,7 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
       title: 'CITIZEN VOICE',
       items: [
         {
-          label: 'Feedback & Reviews',
+          label: 'Feedback',
           href: '/admin/feedback',
           icon: MessageSquareHeart,
           count: counters.pendingFeedback > 0 ? counters.pendingFeedback : null,
@@ -113,10 +114,10 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
       ],
     },
     {
-      title: 'INTELLIGENCE',
+      title: 'INSIGHTS',
       items: [
         {
-          label: 'Analytics & Heatmap',
+          label: 'Analytics',
           href: '/admin/analytics',
           icon: BarChart3,
           count: null,
@@ -124,16 +125,16 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
       ],
     },
     {
-      title: 'GOVERNANCE & SYSTEM',
+      title: 'SETTINGS',
       items: [
         {
-          label: 'Audit Logs & RBAC',
+          label: 'Access & audit log',
           href: '/admin/governance',
           icon: ScrollText,
           count: null,
         },
         {
-          label: 'System & Telemetry',
+          label: 'System settings',
           href: '/admin/system',
           icon: Sliders,
           count: null,
@@ -146,11 +147,11 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
     if (href === '/admin/overview') {
       return pathname === '/admin/overview' || pathname === '/admin';
     }
-    return pathname.startsWith(href);
+    return pathname === href;
   };
 
   const renderNavContent = (isMobile = false) => (
-    <div className="flex flex-col h-full select-none">
+    <div className="rail flex flex-col h-full select-none">
       {/* ── Top Header / Brand ── */}
       <div className="h-14 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between px-3.5 shrink-0">
         <Link
@@ -158,27 +159,22 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
           onClick={() => isMobile && setMobileMenuOpen(false)}
           className="flex items-center gap-2.5 overflow-hidden group focus:outline-none"
         >
-          <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 shrink-0 font-bold text-sm tracking-wider">
-            S
-          </div>
+          <Logo size="sm"/>
           {(!isCollapsed || isMobile) && (
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold text-sm tracking-tight text-zinc-900 dark:text-zinc-100 truncate">
-                  shothik.ops
-                </span>
-                <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold border border-zinc-200 dark:border-zinc-700">
-                  PROD
+                  Shothik
                 </span>
               </div>
-              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Operations Center</span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Administration</span>
             </div>
           )}
         </Link>
 
         {isMobile ? (
           <button
-            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)}
             className="w-8 h-8 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           >
             <X size={18} />
@@ -206,7 +202,7 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
           >
             <span className="flex items-center gap-2">
               <Command size={14} className="text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200" />
-              <span>Search / Jump...</span>
+              <span>Find a page</span>
             </span>
             <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium">
               ⌘K
@@ -230,7 +226,7 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
 
               return (
                 <Link
-                  key={item.href}
+                  key={item.href} aria-current={active?'page':undefined}
                   href={item.href}
                   onClick={() => isMobile && setMobileMenuOpen(false)}
                   title={isCollapsed && !isMobile ? item.label : undefined}
@@ -286,7 +282,7 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
         >
           <div className="flex items-center gap-2">
             <ExternalLink size={14} />
-            {(!isCollapsed || isMobile) && <span>Public Portal</span>}
+            {(!isCollapsed || isMobile) && <span>Public website</span>}
           </div>
         </Link>
 
@@ -305,7 +301,7 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
                   {adminUser?.name || 'Administrator'}
                 </div>
                 <div className="text-[10px] text-zinc-500 truncate font-mono">
-                  {adminUser?.role || 'SUPER_ADMIN'}
+                  {adminUser?.role || 'Administrator'}
                 </div>
               </div>
             )}
@@ -330,7 +326,7 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
       {/* ── Desktop Persistent Sidebar (>= 1024px) ── */}
       <aside
         className={`hidden lg:flex flex-col border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-all duration-200 select-none z-30 shrink-0 h-screen sticky top-0 ${
-          isCollapsed ? 'w-[68px]' : 'w-64'
+          isCollapsed ? 'w-[84px]' : 'w-64'
         }`}
       >
         {renderNavContent(false)}
@@ -338,18 +334,9 @@ export function AdminSidebar({ isCollapsed, onToggleCollapse }: AdminSidebarProp
 
       {/* ── Mobile Slide-Over Drawer (< 1024px) ── */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-
-          {/* Drawer Content */}
-          <div className="relative w-4/5 max-w-xs bg-white dark:bg-zinc-950 h-full border-r border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-200">
-            {renderNavContent(true)}
-          </div>
-        </div>
+        <WorkspaceDialog side="left" title="Admin navigation" onClose={()=>setMobileMenuOpen(false)}>
+          {renderNavContent(true)}
+        </WorkspaceDialog>
       )}
     </>
   );

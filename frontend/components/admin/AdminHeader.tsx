@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
   Search,
-  Command,
   Sun,
   Moon,
   RefreshCw,
@@ -28,16 +27,16 @@ export function AdminHeader() {
   // Generate breadcrumbs from pathname
   const pathSegments = pathname.split('/').filter(Boolean);
   const breadcrumbMap: Record<string, string> = {
-    admin: 'Ops Console',
-    overview: 'Operations Overview',
-    reports: 'Incident Moderation',
-    directory: 'Officer Directory',
-    hierarchy: 'Geographic Hierarchy',
-    import: 'CSV Data Importer',
-    feedback: 'Citizen Feedback',
-    analytics: 'Analytics & Heatmap',
-    governance: 'Audit Logs & RBAC',
-    system: 'System Configuration',
+    admin: 'Admin',
+    overview: 'Overview',
+    reports: 'Report queue',
+    directory: 'Officer directory',
+    hierarchy: 'Locations',
+    import: 'Import officers',
+    feedback: 'Feedback',
+    analytics: 'Analytics',
+    governance: 'Access & audit log',
+    system: 'Settings',
   };
 
   const currentTitle = pathSegments.length > 0 ? breadcrumbMap[pathSegments[pathSegments.length - 1]] || 'Console' : 'Ops';
@@ -62,7 +61,7 @@ export function AdminHeader() {
       {/* ── Left: Mobile Hamburger & Breadcrumbs ── */}
       <div className="flex items-center gap-2 min-w-0">
         <button
-          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open navigation" onClick={() => setMobileMenuOpen(true)}
           className="lg:hidden p-1.5 rounded-lg text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
           title="Open Menu"
         >
@@ -76,8 +75,9 @@ export function AdminHeader() {
 
         {/* Desktop & Tablet Breadcrumbs */}
         <nav className="hidden sm:flex items-center gap-1.5 text-xs truncate">
-          <span className="font-semibold text-zinc-400 dark:text-zinc-500">Ops</span>
+          <span className="font-semibold text-zinc-400 dark:text-zinc-500">Admin</span>
           {pathSegments.map((segment, index) => {
+            if (index === 0) return null;
             const isLast = index === pathSegments.length - 1;
             const href = '/' + pathSegments.slice(0, index + 1).join('/');
             const label = breadcrumbMap[segment] || segment.toUpperCase();
@@ -105,15 +105,9 @@ export function AdminHeader() {
 
       {/* ── Center / Right Controls ── */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* System Health Status Indicator */}
-        <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span className="text-zinc-600 dark:text-zinc-400 font-medium">HEALTHY</span>
-        </div>
-
         {/* Global Command Palette Trigger */}
         <button
-          onClick={() => setCommandPaletteOpen(true)}
+          aria-label="Search workspace" onClick={() => setCommandPaletteOpen(true)}
           className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors border border-zinc-200 dark:border-zinc-800 min-h-[36px]"
         >
           <Search size={14} />
@@ -127,7 +121,7 @@ export function AdminHeader() {
         <button
           onClick={handleManualRefresh}
           disabled={isRefreshing}
-          title="Refresh telemetry and data"
+          title="Refresh workspace data"
           className="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
         >
           <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />

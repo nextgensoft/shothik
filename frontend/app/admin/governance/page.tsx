@@ -1,19 +1,10 @@
 'use client';
+import { WorkspaceDialog } from '@/components/admin/WorkspaceDialog';
 
 import React, { useState } from 'react';
 import {
-  ScrollText,
-  Shield,
-  Users,
-  Lock,
-  Key,
-  Eye,
-  CheckCircle2,
-  XCircle,
   Plus,
   Trash2,
-  AlertTriangle,
-  RefreshCw,
   Search,
 } from 'lucide-react';
 import { useAdminAuth } from '@/lib/admin-context';
@@ -27,8 +18,8 @@ interface AuditLog {
   resource: string;
   ip: string;
   changes: {
-    before: Record<string, any>;
-    after: Record<string, any>;
+    before: Record<string, unknown>;
+    after: Record<string, unknown>;
   };
 }
 
@@ -43,22 +34,22 @@ export default function AdminGovernancePage() {
     {
       id: 'log_01',
       timestamp: '2026-09-03 20:15:32',
-      actor: 'shahjahan.rasell@gmail.com',
+      actor: 'reviewer@example.test',
       action: 'REPORT_STATUS_TRANSITION',
       resource: 'Incident #REP-8821',
-      ip: '103.114.98.12',
+      ip: '192.0.2.11',
       changes: {
         before: { status: 'PENDING', reviewer: null },
-        after: { status: 'VERIFIED', reviewer: 'shahjahan.rasell@gmail.com' },
+        after: { status: 'VERIFIED', reviewer: 'reviewer@example.test' },
       },
     },
     {
       id: 'log_02',
       timestamp: '2026-09-03 19:42:10',
-      actor: 'shahjahan.rasell@gmail.com',
+      actor: 'reviewer@example.test',
       action: 'OFFICER_DIRECTORY_UPDATE',
       resource: 'Officer #DIR-1049 (UNO Gazipur)',
-      ip: '103.114.98.12',
+      ip: '192.0.2.11',
       changes: {
         before: { roomNo: 'Room 201', isVerified: false },
         after: { roomNo: 'Room 204', isVerified: true },
@@ -79,10 +70,10 @@ export default function AdminGovernancePage() {
     {
       id: 'log_04',
       timestamp: '2026-09-03 17:11:45',
-      actor: 'shahjahan.rasell@gmail.com',
+      actor: 'reviewer@example.test',
       action: 'FEEDBACK_MODERATION',
       resource: 'Feedback #FB-402',
-      ip: '103.114.98.12',
+      ip: '192.0.2.11',
       changes: {
         before: { status: 'PENDING' },
         after: { status: 'APPROVED' },
@@ -94,8 +85,8 @@ export default function AdminGovernancePage() {
   const [teamMembers, setTeamMembers] = useState([
     {
       id: 'adm_1',
-      name: 'Shahjahan Rasel',
-      email: 'shahjahan.rasell@gmail.com',
+      name: 'Demo reviewer',
+      email: 'reviewer@example.test',
       role: 'SUPER_ADMIN',
       lastActive: 'Active Now',
       status: 'ACTIVE',
@@ -103,7 +94,7 @@ export default function AdminGovernancePage() {
     {
       id: 'adm_2',
       name: 'Audit Officer',
-      email: 'auditor@shothik.dev',
+      email: 'auditor@example.test',
       role: 'AUDITOR',
       lastActive: '2 days ago',
       status: 'ACTIVE',
@@ -142,7 +133,7 @@ export default function AdminGovernancePage() {
     ]);
     setInviteEmail('');
     setInviteModalOpen(false);
-    showToast(`Access invitation dispatched to ${inviteEmail}`, 'success');
+    showToast(`Demo member added locally for ${inviteEmail}`, 'success');
   };
 
   return (
@@ -151,11 +142,9 @@ export default function AdminGovernancePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <span>Governance & Access Management</span>
+            <span>Access &amp; audit log</span>
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Immutable system audit trails, operator permissions, and RBAC security credentials.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Demo workspace · These sample logs and role changes are local to this view.</p>
         </div>
 
         {activeTab === 'TEAM_RBAC' && (
@@ -293,7 +282,7 @@ export default function AdminGovernancePage() {
                         <button
                           onClick={() => {
                             setTeamMembers((prev) => prev.filter((m) => m.id !== member.id));
-                            showToast('Operator permissions revoked', 'info');
+                            showToast('Demo member removed locally', 'info');
                           }}
                           className="p-1.5 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
                           title="Revoke operator credentials"
@@ -312,7 +301,7 @@ export default function AdminGovernancePage() {
 
       {/* ── JSON Diff Modal ── */}
       {inspectingDiff && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <WorkspaceDialog side="center" title="Changes" onClose={()=>setInspectingDiff(null)}>
           <div className="w-full max-w-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl max-h-[90dvh] flex flex-col">
             <h3 className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mb-1">
               AUDIT EVENT DIFF INSPECTOR
@@ -347,12 +336,12 @@ export default function AdminGovernancePage() {
               </Button>
             </div>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {/* ── Invite Operator Modal ── */}
       {inviteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <WorkspaceDialog side="center" title="Add demo member" onClose={()=>setInviteModalOpen(false)}>
           <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-2xl">
             <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-1">
               Invite Operator to Console
@@ -413,7 +402,7 @@ export default function AdminGovernancePage() {
               </div>
             </form>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
     </div>
   );

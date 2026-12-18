@@ -1,17 +1,9 @@
 'use client';
 
+import { Logo } from '@/components/common/Logo';
+import Link from 'next/link';
 import React, { useState } from 'react';
-import {
-  ShieldCheck,
-  Mail,
-  KeyRound,
-  ArrowRight,
-  Lock,
-  RefreshCw,
-  Key,
-  AlertCircle,
-  ExternalLink,
-} from 'lucide-react';
+import { Mail, KeyRound, ArrowRight, Lock, RefreshCw, Key, AlertCircle, ExternalLink } from 'lucide-react';
 import { useAdminAuth } from '@/lib/admin-context';
 import { Button } from '@/components/ui/Button';
 
@@ -20,7 +12,7 @@ export function AdminAuthGate() {
   const [authMode, setAuthMode] = useState<'OTP' | 'KEY'>('KEY');
 
   // Form inputs
-  const [email, setEmail] = useState('shahjahan.rasell@gmail.com');
+  const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [adminKey, setAdminKey] = useState('');
   const [step, setStep] = useState<'EMAIL' | 'OTP'>('EMAIL');
@@ -42,8 +34,11 @@ export function AdminAuthGate() {
         setStep('OTP');
         showToast(res.message, 'info');
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to request verification code. Please verify email authorization.');
+    } catch (err: unknown) {
+      setErrorMessage(
+        (err instanceof Error && err.message) ||
+          'Failed to request verification code. Please verify email authorization.',
+      );
     } finally {
       setLoading(false);
     }
@@ -60,8 +55,8 @@ export function AdminAuthGate() {
     setLoading(true);
     try {
       await verifyOtp(email, code);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Invalid or expired verification code.');
+    } catch (err: unknown) {
+      setErrorMessage((err instanceof Error && err.message) || 'Invalid or expired verification code.');
     } finally {
       setLoading(false);
     }
@@ -82,71 +77,62 @@ export function AdminAuthGate() {
     setLoading(true);
     try {
       await loginWithKey(email, adminKey);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Authentication failed. Please check your master security key.');
+    } catch (err: unknown) {
+      setErrorMessage(
+        (err instanceof Error && err.message) ||
+          'Authentication failed. Please check your master security key.',
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 flex flex-col items-center justify-center p-4 selection:bg-rose-500 selection:text-white">
-      {/* Ambient background glow */}
-      <div className="absolute inset-0 bg-radial-at-c from-zinc-900 via-slate-950 to-slate-950 pointer-events-none" />
-
-      <div className="w-full max-w-md bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative z-10 space-y-6">
-        {/* Header Branding */}
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-zinc-100 text-zinc-950 flex items-center justify-center shadow-lg font-black text-2xl font-siliguri">
-            স
-          </div>
-          <div className="space-y-0.5">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white font-mono">
-              shothik.ops
-            </h1>
-            <p className="text-xs text-zinc-400 font-sans">
-              Restricted Operations Center • Forensic Accountability
-            </p>
-          </div>
+    <main className="signIn">
+      <section>
+        <div className="brand">
+          <Logo /> Shothik
         </div>
-
+        <h1>Admin sign in</h1>
+        <p>Use your administrator email and choose a sign-in method.</p>
         {/* Authentication Mode Tabs */}
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
+        <div className="methods grid grid-cols-2 p-1 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold">
           <button
             type="button"
+            aria-pressed={authMode === 'KEY'}
             onClick={() => {
               setAuthMode('KEY');
               setErrorMessage(null);
             }}
             className={`py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              authMode === 'KEY'
-                ? 'bg-zinc-800 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+              authMode === 'KEY' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
             <Key size={13} />
-            <span>Master Key</span>
+            <span>Access key</span>
           </button>
           <button
             type="button"
+            aria-pressed={authMode === 'OTP'}
             onClick={() => {
               setAuthMode('OTP');
               setErrorMessage(null);
             }}
             className={`py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              authMode === 'OTP'
-                ? 'bg-zinc-800 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+              authMode === 'OTP' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
             <Mail size={13} />
-            <span>Email OTP</span>
+            <span>Email code</span>
           </button>
         </div>
 
         {/* Error Banner */}
         {errorMessage && (
-          <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-800/80 text-rose-200 text-xs flex items-start gap-2.5 animate-in fade-in">
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-800/80 text-rose-200 text-xs flex items-start gap-2.5 animate-in fade-in"
+          >
             <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
             <span className="leading-relaxed font-sans">{errorMessage}</span>
           </div>
@@ -156,36 +142,40 @@ export function AdminAuthGate() {
         {authMode === 'KEY' && (
           <form onSubmit={handleLoginWithKey} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider">
-                ADMINISTRATOR EMAIL
+              <label
+                htmlFor="admin-email"
+                className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider"
+              >
+                Email address
               </label>
               <div className="relative">
-                <Mail
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
-                />
+                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
                 <input
+                  id="admin-email"
                   type="email"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@shothik.dev"
+                  placeholder="name@example.com"
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 font-sans"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider">
-                MASTER SECURITY KEY
+              <label
+                htmlFor="access-key"
+                className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider"
+              >
+                Access key
               </label>
               <div className="relative">
-                <KeyRound
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
-                />
+                <KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
                 <input
+                  id="access-key"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={adminKey}
                   onChange={(e) => setAdminKey(e.target.value)}
@@ -204,7 +194,7 @@ export function AdminAuthGate() {
                 <RefreshCw size={15} className="animate-spin" />
               ) : (
                 <>
-                  <span>Authorize Secure Session</span>
+                  <span>Sign in</span>
                   <ArrowRight size={15} className="ml-1.5" />
                 </>
               )}
@@ -212,24 +202,26 @@ export function AdminAuthGate() {
           </form>
         )}
 
-        {/* ─── Mode 2: Email OTP ─── */}
+        {/* ─── Mode 2: Email code ─── */}
         {authMode === 'OTP' && step === 'EMAIL' && (
           <form onSubmit={handleRequestOtp} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider">
-                ADMINISTRATOR EMAIL
+              <label
+                htmlFor="admin-email"
+                className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider"
+              >
+                Email address
               </label>
               <div className="relative">
-                <Mail
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
-                />
+                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
                 <input
+                  id="admin-email"
                   type="email"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@shothik.dev"
+                  placeholder="name@example.com"
                   className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 font-sans"
                 />
               </div>
@@ -247,7 +239,7 @@ export function AdminAuthGate() {
                 <RefreshCw size={15} className="animate-spin" />
               ) : (
                 <>
-                  <span>Request One-Time Passcode</span>
+                  <span>Send code</span>
                   <ArrowRight size={15} className="ml-1.5" />
                 </>
               )}
@@ -258,7 +250,9 @@ export function AdminAuthGate() {
         {authMode === 'OTP' && step === 'OTP' && (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div className="p-3.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-zinc-400 space-y-1">
-              <div>Passcode dispatched to <strong className="text-zinc-200">{email}</strong></div>
+              <div>
+                Passcode dispatched to <strong className="text-zinc-200">{email}</strong>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -272,21 +266,24 @@ export function AdminAuthGate() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider">
-                6-DIGIT VERIFICATION PASSCODE
+              <label
+                htmlFor="admin-code"
+                className="block text-[11px] font-bold text-zinc-300 font-mono uppercase tracking-wider"
+              >
+                Six-digit code
               </label>
               <div className="relative">
-                <KeyRound
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
-                />
+                <KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
                 <input
+                  id="admin-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                   type="text"
                   maxLength={6}
                   required
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="849201"
+                  placeholder="000000"
                   className="w-full pl-10 pr-3.5 py-2.5 text-base font-mono tracking-widest bg-zinc-950 border border-zinc-800 rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-zinc-400"
                 />
               </div>
@@ -301,7 +298,7 @@ export function AdminAuthGate() {
                 <RefreshCw size={15} className="animate-spin" />
               ) : (
                 <>
-                  <span>Authenticate & Enter</span>
+                  <span>Verify and sign in</span>
                   <ArrowRight size={15} className="ml-1.5" />
                 </>
               )}
@@ -313,17 +310,17 @@ export function AdminAuthGate() {
         <div className="pt-4 border-t border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
           <div className="flex items-center gap-1.5">
             <Lock size={12} className="text-emerald-500" />
-            <span>256-Bit TLS Session</span>
+            <span>Admin access only</span>
           </div>
-          <a
+          <Link
             href="/"
             className="text-zinc-400 hover:text-zinc-200 flex items-center gap-1 font-sans transition-colors"
           >
             <span>Public Site</span>
             <ExternalLink size={11} />
-          </a>
+          </Link>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

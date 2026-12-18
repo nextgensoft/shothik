@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
@@ -301,12 +300,9 @@ export default function HomePage() {
 
       {/* Floating / Bottom Drawer for Incident Submission */}
       <Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <SheetContent side="bottom">
+        <SheetContent className="reportSheet sm:w-full" side="bottom">
           <SheetHeader>
-            <div className="flex items-center gap-2 text-red-500">
-              <Sparkles className="w-5 h-5" />
-              <SheetTitle>{t.formTitle}</SheetTitle>
-            </div>
+            <SheetTitle>{t.formTitle}</SheetTitle>
             <SheetDescription>{t.formSubtitle}</SheetDescription>
           </SheetHeader>
 

@@ -69,7 +69,7 @@ export const translations = {
 
     // Form Drawer / Modal
     formTitle: 'নতুন অভিযোগ দাখিল করুন',
-    formSubtitle: 'আপনার পরিচয় সম্পূর্ণ সুরক্ষিত এবং অপ্রকাশিত থাকবে',
+    formSubtitle: 'নিজের নাম বা ফোন নম্বর লিখবেন না।',
     formStep1Title: 'স্থান নির্বাচন',
     formStep1Desc: 'বিভাগ, জেলা ও থানা/উপজেলা নির্দিষ্ট করুন',
     formStep2Title: 'সরকারি দপ্তর',
@@ -224,7 +224,7 @@ export const translations = {
 
     // Form Drawer / Modal
     formTitle: 'File an Anonymous Report',
-    formSubtitle: 'Your privacy is mathematically protected. No trackers, no digital trace.',
+    formSubtitle: 'Leave out your name and contact details.',
     formStep1Title: 'Select Location',
     formStep1Desc: 'Specify Division, District, and Upazila / Thana',
     formStep2Title: 'Government Department',
@@ -254,8 +254,8 @@ export const translations = {
     close: 'Close',
 
     // Directory Page
-    directoryTitle: 'Civic Officer Directory',
-    directorySubtitle: 'Official designations and public contact points for government officials',
+    directoryTitle: 'Officer directory',
+    directorySubtitle: 'Find an office, check contact details or suggest a correction.',
     directorySearchPlaceholder: 'Search by officer name, title, or thana...',
     directoryEmpty: 'No directory entries found',
     copyPhone: 'Copy Number',
@@ -289,7 +289,7 @@ export const translations = {
     // Feedback Page
     feedbackTitle: 'Citizen Feedback & Community Reviews',
     feedbackSubtitle: 'Share your feedback, feature ideas, and experiences to improve the Shothik civic ledger',
-    feedbackSubmitTitle: 'Submit Your Feedback',
+    feedbackSubmitTitle: 'Your feedback',
     feedbackNameLabel: 'Your Name (Optional)',
     feedbackNamePlaceholder: 'Leave blank to stay anonymous or use an alias',
     feedbackCategoryLabel: 'Category',
@@ -298,10 +298,10 @@ export const translations = {
     feedbackMessagePlaceholder: 'Tell us how Shothik helped you or suggest improvements to the platform...',
     feedbackSubmitBtn: 'Submit Feedback',
     feedbackSubmittingBtn: 'Submitting...',
-    feedbackSuccessTitle: 'Feedback Received with Gratitude!',
-    feedbackSuccessDesc: 'Thank you for your valuable feedback! It will be published on the Community Wall after moderation review.',
-    feedbackWallTitle: 'Approved Citizen Testimonials',
-    feedbackWallSubtitle: 'Verified community reviews and feedback',
+    feedbackSuccessTitle: 'Thank you for your feedback',
+    feedbackSuccessDesc: 'Your message has been sent for review.',
+    feedbackWallTitle: 'Community feedback',
+    feedbackWallSubtitle: 'Comments published after review',
     feedbackEmpty: 'No community feedback published yet. Be the first to share your thoughts!',
     categorySuggestion: 'Suggestion',
     categoryBug: 'Bug Report',

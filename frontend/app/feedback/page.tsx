@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   MessageSquareHeart,
@@ -9,7 +8,6 @@ import {
   Send,
   CheckCircle2,
   AlertCircle,
-  ArrowLeft,
   User,
   ThumbsUp,
   MessageCircle,
@@ -36,7 +34,7 @@ export default function FeedbackPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Load approved feedbacks
-  const { data: approvedFeedbacks, isLoading: loadingFeedbacks } = useQuery({
+  const { data: approvedFeedbacks, isLoading: loadingFeedbacks, isError, refetch } = useQuery({
     queryKey: ['approved-feedbacks'],
     queryFn: () => api.getApprovedFeedback(50),
     staleTime: 60 * 1000,
@@ -96,7 +94,7 @@ export default function FeedbackPage() {
       case 'BUG':
         return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20';
       case 'EXPERIENCE':
-        return 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20';
+        return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
       case 'PRAISE':
         return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
       default:
@@ -116,24 +114,8 @@ export default function FeedbackPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      <main className="publicPage feedback flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
         
-        {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors bg-white dark:bg-[#121824] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm"
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>{lang === 'bn' ? 'হোমপেজে ফিরে যান' : 'Back to Home'}</span>
-          </Link>
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs sm:text-sm font-mono font-bold border border-rose-500/20">
-            <MessageSquareHeart className="w-4 h-4" />
-            <span>{lang === 'bn' ? 'নাগরিক মতামত' : 'Community Voice'}</span>
-          </div>
-        </div>
-
-        {/* Hero Section */}
         <div className="pageIntro banner">
             <h1>{lang === 'bn' ? 'আপনার মতামত' : 'Share feedback'}</h1>
             <p>{lang === 'bn' ? 'সঠিক ব্যবহারের অভিজ্ঞতা কেমন ছিল? কীভাবে আরও ভালো করতে পারি জানান।' : 'How was your experience with Shothik? Tell us what worked and what we could improve.'}</p>
@@ -146,7 +128,7 @@ export default function FeedbackPage() {
           <div className="lg:col-span-5 p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm space-y-6">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <MessageCircle className="w-6 h-6 text-rose-500" />
+                <MessageCircle className="w-6 h-6 text-emerald-700" />
                 <span>{t.feedbackSubmitTitle}</span>
               </h2>
               <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1 font-sans">
@@ -188,7 +170,7 @@ export default function FeedbackPage() {
                   <div className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
-                        key={star}
+                        key={star} aria-label={lang === 'bn' ? toBanglaNumber(star)+' তারকা' : star+' stars'} aria-pressed={rating===star}
                         type="button"
                         onClick={() => setRating(star)}
                         onMouseEnter={() => setHoverRating(star)}
@@ -223,7 +205,7 @@ export default function FeedbackPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t.feedbackNamePlaceholder}
-                    className="w-full px-4 py-3 min-h-[48px] rounded-xl text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 font-sans"
+                    className="w-full px-4 py-3 min-h-[48px] rounded-xl text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans"
                   />
                 </div>
 
@@ -239,7 +221,7 @@ export default function FeedbackPage() {
                     title={t.feedbackCategoryLabel}
                     value={category}
                     onChange={(e) => setCategory(e.target.value as FeedbackCategory)}
-                    className="w-full px-4 py-3 min-h-[48px] rounded-xl text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 font-sans cursor-pointer touch-manipulation"
+                    className="w-full px-4 py-3 min-h-[48px] rounded-xl text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans cursor-pointer touch-manipulation"
                   >
                     <option value="GENERAL" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">{t.categoryGeneral}</option>
                     <option value="SUGGESTION" className="bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">{t.categorySuggestion}</option>
@@ -262,14 +244,14 @@ export default function FeedbackPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={t.feedbackMessagePlaceholder}
-                    className="w-full px-4 py-3 rounded-xl text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 font-sans resize-none leading-relaxed"
+                    className="w-full px-4 py-3 rounded-xl text-base bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-sans resize-none leading-relaxed"
                   />
                 </div>
 
                 <Button
                   type="submit"
                   disabled={submitMutation.isPending}
-                  className="w-full min-h-[48px] bg-red-600 bg-linear-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-bold text-base rounded-xl shadow-lg shadow-rose-500/25 cursor-pointer"
+                  className="w-full min-h-[48px] bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-base rounded-xl cursor-pointer"
                 >
                   <Send className="w-5 h-5 mr-2" />
                   <span>{submitMutation.isPending ? t.feedbackSubmittingBtn : t.feedbackSubmitBtn}</span>
@@ -290,7 +272,7 @@ export default function FeedbackPage() {
               </p>
             </div>
 
-            {loadingFeedbacks ? (
+            {isError ? <p role="alert">{lang==='bn'?'মতামত লোড করা যায়নি।':'Could not load feedback.'} <button className="subtle" onClick={()=>refetch()}>{lang==='bn'?'আবার চেষ্টা করুন':'Retry'}</button></p> : loadingFeedbacks ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="p-6 rounded-xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 space-y-3">

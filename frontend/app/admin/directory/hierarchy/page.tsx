@@ -1,15 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  FolderTree,
   MapPin,
   Search,
   ChevronRight,
-  ChevronDown,
-  Building2,
-  Users,
   Compass,
   Layers,
   ArrowLeft,
@@ -17,8 +13,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import { Division, District, Upazila } from '@/types';
-import { Button } from '@/components/ui/Button';
 
 export default function AdminHierarchyPage() {
   const [selectedDivisionId, setSelectedDivisionId] = useState<string>('');
@@ -69,12 +63,10 @@ export default function AdminHierarchyPage() {
               <ArrowLeft size={18} />
             </Link>
             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <span>Geographic Hierarchy</span>
+              <span>Locations</span>
             </h1>
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 ml-8">
-            Explore 8 Divisions → 64 Districts → 495 Upazilas.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 ml-8">Browse divisions, districts and upazilas.</p>
         </div>
       </div>
 

@@ -243,9 +243,9 @@ export default function NationalStatisticsPage() {
       />
       <Header />
 
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
+      <main className="publicPage statistics flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12 py-5 sm:py-7 space-y-6 sm:space-y-8">
         {/* ── Section 1: Hero & Macro Accountability Strip ── */}
-        <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#131929] dark:bg-linear-to-b dark:from-[#131929] dark:to-[#0B0F17] border border-slate-200 dark:border-white/10 p-6 sm:p-10 shadow-sm dark:shadow-2xl">
+        <section className="dataHead relative overflow-hidden rounded-2xl bg-white dark:bg-[#131929] dark:bg-linear-to-b dark:from-[#131929] dark:to-[#0B0F17] border border-slate-200 dark:border-white/10 p-6 sm:p-10 shadow-sm dark:shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 dark:bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
@@ -264,23 +264,21 @@ export default function NationalStatisticsPage() {
                 className="justify-center border-slate-200 dark:border-white/15 bg-white dark:bg-[#121824] hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-semibold shadow-xs py-2.5 px-4"
               >
                 <Download className="w-4 h-4 mr-2 text-emerald-500 shrink-0" />
-                <span>{lang === 'bn' ? 'সম্পূর্ণ ডেটা ডাউনলোড (CSV)' : 'Export Full Dataset (CSV)'}</span>
+                <span>{lang === 'bn' ? 'CSV ডাউনলোড' : 'Download CSV'}</span>
               </Button>
 
-              <Link href="/report">
-                <Button variant="signal" className="w-full justify-center text-sm sm:text-base font-bold shadow-lg shadow-red-600/20 py-2.5 px-4">
+              <Link href="/report" className="cta">
                   <Plus className="w-4 h-4 mr-1.5" />
-                  <span>{lang === 'bn' ? 'অভিযোগ দাখিল করুন' : 'File Incident'}</span>
-                </Button>
+                  <span>{lang === 'bn' ? 'অভিযোগ দাখিল করুন' : 'File a report'}</span>
               </Link>
             </div>
           </div>
 
           {/* 5 Macro KPI Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-8 pt-6 border-t border-slate-200 dark:border-white/10">
+          <div className="totals grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-8 pt-6 border-t border-slate-200 dark:border-white/10">
             <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
               <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold flex items-center justify-between">
-                <span>{lang === 'bn' ? 'মোট নথিভুক্ত ঘুষ' : 'Total Extorted'}</span>
+                <span>{lang === 'bn' ? 'মোট নথিভুক্ত ঘুষ' : 'Reported payments'}</span>
                 <Banknote className="w-4 h-4 text-emerald-500 shrink-0" />
               </span>
               <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 my-1">
@@ -293,7 +291,7 @@ export default function NationalStatisticsPage() {
 
             <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
               <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold flex items-center justify-between">
-                <span>{lang === 'bn' ? 'গড় দাবি / ঘটনা' : 'Avg Demand'}</span>
+                <span>{lang === 'bn' ? 'গড় দাবি / ঘটনা' : 'Average payment'}</span>
                 <Scale className="w-4 h-4 text-amber-500 shrink-0" />
               </span>
               <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-mono text-amber-600 dark:text-amber-400 my-1">
@@ -306,7 +304,7 @@ export default function NationalStatisticsPage() {
 
             <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between">
               <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold flex items-center justify-between">
-                <span>{lang === 'bn' ? 'আর্থিক চাঁদাবাজির হার' : 'Bribery Ratio'}</span>
+                <span>{lang === 'bn' ? 'আর্থিক চাঁদাবাজির হার' : 'Payment rate'}</span>
                 <PieChart className="w-4 h-4 text-purple-500 shrink-0" />
               </span>
               <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-mono text-purple-600 dark:text-purple-400 my-1">
@@ -326,13 +324,13 @@ export default function NationalStatisticsPage() {
                 {toBanglaNumber(totalReportsCount)}
               </div>
               <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
-                {lang === 'bn' ? '৬৪ জেলায় বিস্তৃত' : 'Verified Submissions'}
+                {lang === 'bn' ? '৬৪ জেলায় বিস্তৃত' : 'Nationwide'}
               </span>
             </div>
 
             <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#0B0F17]/80 border border-slate-200 dark:border-white/10 col-span-2 sm:col-span-1 flex flex-col justify-between">
               <span className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-semibold flex items-center justify-between">
-                <span>{lang === 'bn' ? 'আক্রান্ত অঞ্চল' : 'Active Hotspots'}</span>
+                <span>{lang === 'bn' ? 'আক্রান্ত অঞ্চল' : 'Active areas'}</span>
                 <MapPin className="w-4 h-4 text-cyan-500 shrink-0" />
               </span>
               <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-mono text-cyan-600 dark:text-cyan-400 my-1">
@@ -349,7 +347,7 @@ export default function NationalStatisticsPage() {
         <section className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3.5">
           <div className="flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-[#121824] p-1.5 rounded-xl border border-slate-200 dark:border-white/10">
             <button
-              onClick={() => setActiveTab('executive')}
+              aria-pressed={activeTab === 'executive'} onClick={() => setActiveTab('executive')}
               className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'executive'
                   ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10'
@@ -357,11 +355,11 @@ export default function NationalStatisticsPage() {
               }`}
             >
               <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>{lang === 'bn' ? 'সারসংক্ষেপ ড্যাশবোর্ড' : 'Executive Dashboard'}</span>
+              <span>{lang === 'bn' ? 'সারসংক্ষেপ' : 'Overview'}</span>
             </button>
 
             <button
-              onClick={() => setActiveTab('divisions')}
+              aria-pressed={activeTab === 'divisions'} onClick={() => setActiveTab('divisions')}
               className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'divisions'
                   ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10'
@@ -369,11 +367,11 @@ export default function NationalStatisticsPage() {
               }`}
             >
               <Globe2 className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>{lang === 'bn' ? 'বিভাগীয় পরিসংখ্যান' : 'Division Analytics'}</span>
+              <span>{lang === 'bn' ? 'বিভাগীয় পরিসংখ্যান' : 'Divisions'}</span>
             </button>
 
             <button
-              onClick={() => setActiveTab('districts')}
+              aria-pressed={activeTab === 'districts'} onClick={() => setActiveTab('districts')}
               className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'districts'
                   ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10'
@@ -381,14 +379,14 @@ export default function NationalStatisticsPage() {
               }`}
             >
               <MapPin className="w-4 h-4 text-red-500 shrink-0" />
-              <span>{lang === 'bn' ? '৬৪ জেলা ডাটাবেজ' : '64-District Ledger'}</span>
+              <span>{lang === 'bn' ? 'জেলা' : 'Districts'}</span>
               <span className="px-2 py-0.5 rounded-full text-xs bg-red-500/20 text-red-500 font-mono font-bold">
                 64
               </span>
             </button>
 
             <button
-              onClick={() => setActiveTab('departments')}
+              aria-pressed={activeTab === 'departments'} onClick={() => setActiveTab('departments')}
               className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'departments'
                   ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10'
@@ -396,11 +394,11 @@ export default function NationalStatisticsPage() {
               }`}
             >
               <Building2 className="w-4 h-4 text-cyan-500 shrink-0" />
-              <span>{lang === 'bn' ? 'দপ্তর ও মন্ত্রণালয়' : 'Departments & Ministries'}</span>
+              <span>{lang === 'bn' ? 'দপ্তর ও মন্ত্রণালয়' : 'Offices'}</span>
             </button>
 
             <button
-              onClick={() => setActiveTab('loss-types')}
+              aria-pressed={activeTab === 'loss-types'} onClick={() => setActiveTab('loss-types')}
               className={`px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'loss-types'
                   ? 'bg-white dark:bg-[#1f293d] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10'
@@ -414,7 +412,7 @@ export default function NationalStatisticsPage() {
 
           <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 flex items-center gap-2 font-mono font-semibold">
             <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span>{lang === 'bn' ? 'শতভাগ উন্মুক্ত নাগরিক উপাত্ত' : 'Public Domain Civic Data'}</span>
+            <span>{lang === 'bn' ? 'শতভাগ উন্মুক্ত নাগরিক উপাত্ত' : 'Public reports'}</span>
           </div>
         </section>
 
@@ -675,7 +673,7 @@ export default function NationalStatisticsPage() {
 
                     <div className="flex justify-between items-center">
                       <span className="text-slate-500 dark:text-slate-400">
-                        {lang === 'bn' ? 'গড় দাবি / নাগরিক:' : 'Avg Demand:'}
+                        {lang === 'bn' ? 'গড় দাবি / নাগরিক:' : 'Average payment:'}
                       </span>
                       <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
                         ৳{toBanglaNumber(div.avgBribeAmount.toLocaleString('en-IN'))}
@@ -947,7 +945,7 @@ export default function NationalStatisticsPage() {
               <div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                   <Building2 className="w-6 h-6 text-cyan-500 shrink-0" />
-                  <span>{lang === 'bn' ? 'সরকারি দপ্তর ও মন্ত্রণালয়ের দুর্নীতির খতিয়ান' : 'Departments & Ministries Extortion Accountability'}</span>
+                  <span>{lang === 'bn' ? 'সরকারি দপ্তর ও মন্ত্রণালয়ের দুর্নীতির খতিয়ান' : 'Offices Extortion Accountability'}</span>
                 </h2>
                 <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
                   {lang === 'bn'

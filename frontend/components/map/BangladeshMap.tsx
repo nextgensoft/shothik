@@ -289,6 +289,16 @@ export function BangladeshMap({
                   key={`poly-${district.id}`}
                   d={district.path}
                   fill={customFill}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  aria-label={(lang==='bn'?district.nameBn:district.nameEn)+' · '+toBanglaNumber(count)}
+                  onKeyDown={e=>{
+                    if(e.key==='Enter'||e.key===' '){
+                      e.preventDefault();
+                      handleDistrictClick(district);
+                    }
+                  }}
                   onClick={() => handleDistrictClick(district)}
                   onMouseEnter={(e) => handleMouseMove(e, district)}
                   onMouseMove={(e) => handleMouseMove(e, district)}

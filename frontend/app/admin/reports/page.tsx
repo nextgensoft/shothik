@@ -1,34 +1,25 @@
 'use client';
+import { WorkspaceDialog } from '@/components/admin/WorkspaceDialog';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Search,
-  Filter,
   CheckCircle2,
   XCircle,
   Clock,
-  ShieldCheck,
-  AlertTriangle,
-  MapPin,
   RefreshCw,
-  ExternalLink,
   ChevronRight,
   ChevronLeft,
   ChevronsLeft,
   ChevronsRight,
-  Download,
   X,
-  FileText,
   ThumbsUp,
   ThumbsDown,
-  MessageSquare,
   Send,
   Eye,
   Check,
-  LayoutGrid,
-  List,
   Banknote,
 } from 'lucide-react';
 import { useAdminAuth } from '@/lib/admin-context';
@@ -56,17 +47,10 @@ export default function AdminReportsPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   // ── Split Inspector State ──
-  const [inspectedReport, setInspectedReport] = useState<Report | null>(null);
-  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [selection, setInspectedReport] = useState<Report | null>(null);
+  const [inspectorOpen, setInspectorOpen] = useState(Boolean(deepLinkId));
   const [internalNote, setInternalNote] = useState('');
-  const [notesHistory, setNotesHistory] = useState<Array<{ id: string; author: string; text: string; time: string }>>([
-    {
-      id: 'n1',
-      author: 'Audit System',
-      text: 'Automated NLP scan: Clean incident submission with geographic coordinates verified.',
-      time: 'Just now',
-    },
-  ]);
+  const [notesHistory, setNotesHistory] = useState<Array<{ id: string; reportId: string; author: string; text: string; time: string }>>([]);
 
   // ── Fetch Departments ──
   const { data: departments = [] } = useQuery({
@@ -100,20 +84,11 @@ export default function AdminReportsPage() {
       }),
   });
 
-  const reports = reportsResponse?.items || [];
+  const reports = useMemo(() => reportsResponse?.items || [], [reportsResponse]);
   const totalReports = reportsResponse?.meta?.total || 0;
   const totalPages = Math.max(1, Math.ceil(totalReports / limit));
 
-  // Auto-open inspector if deepLinkId is provided
-  useEffect(() => {
-    if (deepLinkId && reports.length > 0) {
-      const match = reports.find((r) => r.id === deepLinkId);
-      if (match) {
-        setInspectedReport(match);
-        setInspectorOpen(true);
-      }
-    }
-  }, [deepLinkId, reports]);
+  const inspectedReport = selection ?? reports.find(report => report.id === deepLinkId);
 
   // Filter by local search query
   const filteredReports = useMemo(() => {
@@ -142,7 +117,7 @@ export default function AdminReportsPage() {
         setInspectedReport({ ...inspectedReport, status: updatedReport.status });
       }
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       showToast(err.message || 'Failed to update report status', 'error');
     },
   });
@@ -179,18 +154,18 @@ export default function AdminReportsPage() {
 
   const handleAddInternalNote = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!internalNote.trim()) return;
+    if (!inspectedReport || !internalNote.trim()) return;
     setNotesHistory((prev) => [
       ...prev,
       {
         id: String(Date.now()),
-        author: 'Admin Moderator',
+        reportId: inspectedReport.id, author: 'You',
         text: internalNote.trim(),
         time: 'Just now',
       },
     ]);
     setInternalNote('');
-    showToast('Internal note recorded', 'info');
+    showToast('Note added for this session', 'info');
   };
 
   return (
@@ -199,14 +174,12 @@ export default function AdminReportsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2 flex-wrap">
-            <span>Incident Moderation Grid</span>
+            <span>Report queue</span>
             <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold border border-zinc-200 dark:border-zinc-700">
               {totalReports} Total
             </span>
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Audit citizen incident submissions, verify evidence, and dispatch resolutions.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Review reports, check details and update their status.</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -224,7 +197,7 @@ export default function AdminReportsPage() {
       {/* ── Status Tab Selector (Smooth Horizontal Scroll) ── */}
       <div className="flex items-center gap-1 border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto pb-1 no-scrollbar touch-manipulation">
         {[
-          { key: 'PENDING', label: 'Pending Triage' },
+          { key: 'PENDING', label: 'Pending' },
           { key: 'UNDER_REVIEW', label: 'Under Review' },
           { key: 'VERIFIED', label: 'Verified' },
           { key: 'RESOLVED', label: 'Resolved' },
@@ -234,7 +207,7 @@ export default function AdminReportsPage() {
           const active = statusFilter === tab.key;
           return (
             <button
-              key={tab.key}
+              key={tab.key} aria-pressed={active}
               onClick={() => {
                 setStatusFilter(tab.key);
                 setPage(1);
@@ -358,12 +331,12 @@ export default function AdminReportsPage() {
       {/* ── Responsive High-Density Table with Scroll Container ── */}
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto touch-manipulation">
-          <table className="w-full text-left border-collapse text-xs min-w-[720px]">
+          <table className="records reports w-full text-left border-collapse text-xs min-w-[720px]">
             <thead>
               <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                 <th className="p-3 w-10 text-center">
                   <input
-                    type="checkbox"
+                    type="checkbox" aria-label="Select report"
                     checked={
                       filteredReports.length > 0 &&
                       selectedIds.length === filteredReports.length
@@ -372,10 +345,10 @@ export default function AdminReportsPage() {
                     className="rounded border-zinc-300 dark:border-zinc-700 text-zinc-900 focus:ring-0 w-4 h-4 cursor-pointer"
                   />
                 </th>
-                <th className="p-3">INCIDENT ID</th>
+                <th className="p-3">Report</th>
                 <th className="p-3">STATUS</th>
-                <th className="p-3">SUMMARY & COMPLAINT</th>
-                <th className="p-3">EXTORTION (BDT)</th>
+                <th className="p-3">Description</th>
+                <th className="p-3">Amount (৳)</th>
                 <th className="p-3">LOCATION</th>
                 <th className="p-3">DEPARTMENT</th>
                 <th className="p-3">SUBMITTED</th>
@@ -406,7 +379,7 @@ export default function AdminReportsPage() {
                     <tr
                       key={report.id}
                       onClick={() => {
-                        setInspectedReport(report);
+                        setInternalNote(''); setInspectedReport(report);
                         setInspectorOpen(true);
                       }}
                       className={`cursor-pointer transition-colors ${
@@ -422,7 +395,7 @@ export default function AdminReportsPage() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <input
-                          type="checkbox"
+                          type="checkbox" aria-label="Select report"
                           checked={isSelected}
                           onChange={() => toggleSelectRow(report.id)}
                           className="rounded border-zinc-300 dark:border-zinc-700 text-zinc-900 focus:ring-0 w-4 h-4 cursor-pointer"
@@ -490,7 +463,7 @@ export default function AdminReportsPage() {
                                 status: 'VERIFIED',
                               })
                             }
-                            title="Verify Incident"
+                            title="Verify report"
                             className="p-2 rounded text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 min-h-[32px] min-w-[32px] flex items-center justify-center"
                           >
                             <Check size={16} />
@@ -502,17 +475,17 @@ export default function AdminReportsPage() {
                                 status: 'REJECTED',
                               })
                             }
-                            title="Reject Incident"
+                            title="Reject report"
                             className="p-2 rounded text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 min-h-[32px] min-w-[32px] flex items-center justify-center"
                           >
                             <X size={16} />
                           </button>
                           <button
                             onClick={() => {
-                              setInspectedReport(report);
+                              setInternalNote(''); setInspectedReport(report);
                               setInspectorOpen(true);
                             }}
-                            title="Open Split Inspector"
+                            aria-label="Review report" title="Review report"
                             className="p-2 rounded text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 min-h-[32px] min-w-[32px] flex items-center justify-center"
                           >
                             <Eye size={16} />
@@ -568,7 +541,7 @@ export default function AdminReportsPage() {
 
       {/* ── Split Inspector Drawer (Full-Width on mobile, slide-over on tablet/desktop) ── */}
       {inspectorOpen && inspectedReport && (
-        <div className="fixed inset-y-0 right-0 z-50 w-full sm:max-w-xl bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
+        <WorkspaceDialog side="right" aria-label="Review report" title="Review report" onClose={()=>setInspectorOpen(false)}>
           {/* Inspector Header */}
           <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50 dark:bg-zinc-900 shrink-0">
             <div className="flex items-center gap-2">
@@ -579,7 +552,7 @@ export default function AdminReportsPage() {
             </div>
 
             <button
-              onClick={() => setInspectorOpen(false)}
+              aria-label="Close report" onClick={() => setInspectorOpen(false)}
               className="p-2 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-800 min-w-[36px] min-h-[36px] flex items-center justify-center"
             >
               <X size={18} />
@@ -591,7 +564,7 @@ export default function AdminReportsPage() {
             {/* Quick Action Decision Bar */}
             <div className="p-3 sm:p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
               <div className="text-[11px] font-mono text-zinc-500 uppercase font-semibold">
-                Triage Decision
+                Review decision
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <Button
@@ -636,7 +609,7 @@ export default function AdminReportsPage() {
             {/* Description Card */}
             <div>
               <h3 className="text-xs font-mono font-semibold text-zinc-500 uppercase mb-1.5">
-                Citizen Incident Statement
+                Report description
               </h3>
               <div className="p-3.5 sm:p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
                 {inspectedReport.description}
@@ -699,11 +672,11 @@ export default function AdminReportsPage() {
             {/* Internal Moderator Notes Thread */}
             <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               <h3 className="text-xs font-mono font-semibold text-zinc-500 uppercase">
-                Internal Audit Log & Notes
+                Private notes · cleared when you leave this page
               </h3>
 
               <div className="space-y-2 max-h-48 overflow-y-auto">
-                {notesHistory.map((n) => (
+                {notesHistory.filter(note => note.reportId === inspectedReport.id).map((n) => (
                   <div
                     key={n.id}
                     className="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-xs border border-zinc-200 dark:border-zinc-800"
@@ -725,13 +698,13 @@ export default function AdminReportsPage() {
                   placeholder="Record an internal remark..."
                   className="flex-1 px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-900 dark:text-zinc-100 focus:outline-none min-h-[40px]"
                 />
-                <Button type="submit" className="text-xs px-3.5 py-2 h-auto bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 min-h-[40px]">
+                <Button aria-label="Add note" type="submit" className="text-xs px-3.5 py-2 h-auto bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 min-h-[40px]">
                   <Send size={14} />
                 </Button>
               </form>
             </div>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
     </div>
   );

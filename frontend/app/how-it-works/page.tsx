@@ -1,277 +1,135 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  BookOpen,
-  MapPin,
-  ShieldCheck,
-  ThumbsUp,
-  ArrowRight,
-  ArrowLeft,
-  Radio,
-  BarChart3,
-} from 'lucide-react';
-import { useI18n } from '@/lib/i18n';
+import { ArrowRight, MapPin, Building2, FilePenLine, ListChecks, Map } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
+import { useI18n } from '@/lib/i18n';
 
 export default function HowItWorksPage() {
   const { lang, toBanglaNumber } = useI18n();
-
+  const say = (bn: string, en: string) => (lang === 'bn' ? bn : en);
+  const title = say('সঠিক যেভাবে কাজ করে', 'How Shothik works');
+  const steps = [
+    {
+      icon: MapPin,
+      title: say('স্থান বেছে নিন', 'Choose a location'),
+      body: say(
+        'যেখানে সেবা নিতে গিয়েছিলেন সেই বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।',
+        'Select the division, district and upazila where you sought a service.',
+      ),
+    },
+    {
+      icon: Building2,
+      title: say('দপ্তর চিহ্নিত করুন', 'Find the office'),
+      body: say(
+        'দপ্তর বেছে নিয়ে আপনার অভিজ্ঞতার সঙ্গে সবচেয়ে মেলে এমন অভিযোগের ধরন নির্বাচন করুন।',
+        'Choose the government office and the complaint type that best describes your experience.',
+      ),
+    },
+    {
+      icon: FilePenLine,
+      title: say('ঘটনা লিখুন', 'Describe what happened'),
+      body: say(
+        'যা ঘটেছে তা নিজের ভাষায় লিখুন। চাইলে তারিখ, কর্মকর্তার পদবি ও টাকার পরিমাণ দিতে পারেন।',
+        'Write what you experienced in your own words. You can include the date, officer’s title and any payment requested.',
+      ),
+    },
+    {
+      icon: ListChecks,
+      title: say('দেখে জমা দিন', 'Review and send'),
+      body: say(
+        'নিজের পরিচয় প্রকাশ করে এমন তথ্য সরিয়ে দিন। জমা দেওয়ার পর অভিযোগ নম্বরটি সংরক্ষণ করুন।',
+        'Remove identifying details, check your entries and submit. Keep the reference number from the confirmation screen.',
+      ),
+    },
+    {
+      icon: Map,
+      title: say('প্রকাশিত অভিযোগ দেখুন', 'Explore published reports'),
+      body: say(
+        'ফিডে প্রকাশিত অভিযোগ পড়ুন বা মানচিত্রে একটি জেলা বেছে নিন। ভোট দিয়ে অন্যদের অভিজ্ঞতায় সাড়া দিতে পারেন।',
+        'Read published reports in the feed or choose a district on the map. You can vote on reports to share your response.',
+      ),
+    },
+  ];
+  const questions = [
+    [
+      say('ঘুষ চাইলে কী লিখব?', 'What if someone asks for a bribe?'),
+      say(
+        'কী সেবা চেয়েছিলেন, কী বলা হয়েছে ও কত টাকা চাওয়া হয়েছে লিখুন।',
+        'Describe the service you requested, what was said and how much was requested.',
+      ),
+    ],
+    [
+      say('আমার নাম দিতে হবে?', 'Do I have to give my name?'),
+      say(
+        'না। বিবরণেও নিজের নাম বা পরিচয় লিখবেন না।',
+        'No. Check that your description also leaves out details that could identify you.',
+      ),
+    ],
+    [
+      say('কোন দপ্তর বেছে নেব?', 'Which office should I choose?'),
+      say(
+        'যে দপ্তরে সেবা নিতে গিয়েছিলেন সেটি বেছে নিন। প্রয়োজনে ডিরেক্টরি দেখুন।',
+        'Choose the office responsible for your service. The directory can help you identify it.',
+      ),
+    ],
+    [
+      say('আইনি তথ্য কোথায় পাব?', 'Where can I read about disclosure rules?'),
+      say(
+        'আইনি তথ্য পাতায় জনস্বার্থে তথ্য প্রকাশ সম্পর্কে পড়ুন।',
+        'See the legal information page for background on public interest disclosures.',
+      ),
+    ],
+  ];
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 pb-20 md:pb-8 transition-colors">
-      <BreadcrumbJsonLd
-        items={[
-          {
-            name: lang === 'bn' ? 'কীভাবে কাজ করে (সিস্টেম গাইড)' : 'How It Works (System Guide)',
-            url: '/how-it-works',
-          },
-        ]}
-      />
+    <>
       <Header />
-
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-        
-        {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors bg-white dark:bg-[#121824] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm"
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>{lang === 'bn' ? 'হোমপেজে ফিরে যান' : 'Back to Home'}</span>
-          </Link>
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs sm:text-sm font-mono font-bold border border-purple-500/20">
-            <BookOpen className="w-4 h-4" />
-            <span>{lang === 'bn' ? 'সিস্টেম গাইড' : 'Platform Workflow'}</span>
-          </div>
-        </div>
-
-        {/* Hero Section */}
+      <BreadcrumbJsonLd items={[{ name: title, url: '/how-it-works' }]} />
+      <main className="wrap reading">
         <div className="pageIntro banner">
-            <h1>{lang === 'bn' ? 'সঠিক যেভাবে কাজ করে' : 'How Shothik works'}</h1>
-            <p>{lang === 'bn' ? 'অভিযোগ জমা দেওয়া থেকে মানচিত্রে দেখানো পর্যন্ত পাঁচটি ধাপ জেনে নিন।' : 'Follow a report from submission to the district map in five steps.'}</p>
-          </div>
-
-        {/* 5-Step Visual Workflow */}
-        <div className="space-y-6">
-          
-          {/* Step 1 */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-14 h-14 rounded-2xl bg-red-500/10 text-red-500 border border-red-500/20 flex items-center justify-center font-mono font-bold text-2xl shrink-0">
-              {toBanglaNumber('01')}
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-bold text-xs sm:text-sm uppercase tracking-wider">
-                <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>{lang === 'bn' ? 'ধাপ ১: বেনামে অভিযোগ দাখিল' : 'Stage 1: Anonymous Report Filing'}</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                {lang === 'bn'
-                  ? 'ক্যাসকেডিং ভৌগোলিক ও প্রাতিষ্ঠানিক নির্বাচন'
-                  : 'Cascading Geographic & Department Classification'}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'নাগরিক কোনো ব্যক্তিগত তথ্য বা ফোন নম্বর ছাড়াই বিভাগ, জেলা, থানা/উপজেলা ও সংশ্লিষ্ট সরকারি দপ্তর নির্বাচন করেন এবং ন্যূনতম ২০ অক্ষরে ঘটনার সত্যনিষ্ঠ বিবরণ লিখে দাখিল করেন।'
-                  : 'Citizens submit incident narratives with zero personal telemetry. Cascading dropdowns structure the issue by administrative hierarchy (Division → District → Upazila) and departmental branch.'}
-              </p>
-            </div>
-          </div>
-
-          {/* Step 2 */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 flex items-center justify-center font-mono font-bold text-2xl shrink-0">
-              {toBanglaNumber('02')}
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-xs sm:text-sm uppercase tracking-wider">
-                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>{lang === 'bn' ? 'ধাপ ২: স্বয়ংক্রিয় ও ম্যানুয়াল মডারেশন' : 'Stage 2: Anti-Spam & Content Moderation'}</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                {lang === 'bn'
-                  ? 'অশ্লীলতা ও অবমাননাকর শব্দ ফিল্টারিং'
-                  : 'Anti-Abuse Safeguards & Moderation Review'}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'প্রতিটি অভিযোগ মডারেশন কিউতে যায়। ক্ষতিকর স্প্যাম, হিংসাত্মক বক্তব্য বা উদ্দেশ্যপ্রণোদিত অপপ্রচার ফিল্টার করে প্রকৃত নাগরিক সমস্যাগুলোকে জনসম্মুখে উন্মুক্ত করার জন্য প্রস্তুত করা হয়।'
-                  : 'Submissions enter a validation queue where automated language filters and community moderators screen against hate speech, partisan attacks, or duplicate spam.'}
-              </p>
-            </div>
-          </div>
-
-          {/* Step 3 */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center font-mono font-bold text-2xl shrink-0">
-              {toBanglaNumber('03')}
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs sm:text-sm uppercase tracking-wider">
-                <Radio className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>{lang === 'bn' ? 'ধাপ ৩: পাবলিক খতিয়ানে প্রকাশ ও লাইভ ফিড' : 'Stage 3: Live Civic Ledger Publication'}</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                {lang === 'bn'
-                  ? 'রিয়েল-টাইম লাইভ পাবলিক স্ট্রিম'
-                  : 'Real-Time SSE Streaming to Public Feed'}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'অনুমোদিত অভিযোগগুলো লাইভ লেজারে যুক্ত হয় এবং সার্ভার-সেন্ট ইভেন্টস (SSE) প্রযুক্তির মাধ্যমে সাথে সাথে সারাদেশের ব্যবহারকারীদের ব্রাউজারে লাইভ সম্প্রচারিত হয়।'
-                  : 'Approved incidents instantly broadcast to thousands of active citizen feeds via Server-Sent Events (SSE) without requiring page reloads.'}
-              </p>
-            </div>
-          </div>
-
-          {/* Step 4 */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center font-mono font-bold text-2xl shrink-0">
-              {toBanglaNumber('04')}
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-xs sm:text-sm uppercase tracking-wider">
-                <ThumbsUp className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>{lang === 'bn' ? 'ধাপ ৪: কমিউনিটি যাচাই ও সমর্থন' : 'Stage 4: Community Verification & Upvoting'}</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                {lang === 'bn'
-                  ? 'নাগরিক ঐক্যমত্য ও সত্যতা প্রতিপাদন'
-                  : 'Decentralized Civic Consensus & Corroboration'}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'একই এলাকার প্রত্যক্ষদর্শী অন্য নাগরিকরা অভিযোগের পক্ষে সমর্থন (Upvote) বা সন্দেহজনক চিহ্নিত (Dispute) করতে পারেন। এর মাধ্যমে সবচেয়ে জরুরি ও সত্য ঘটনাগুলো সর্বাধিক গুরুত্ব পায়।'
-                  : 'Local citizens in the same jurisdiction can corroborate reports with upvotes or raise disputes, surfacing high-confidence evidence to top visibility.'}
-              </p>
-            </div>
-          </div>
-
-          {/* Step 5 */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 text-cyan-500 border border-cyan-500/20 flex items-center justify-center font-mono font-bold text-2xl shrink-0">
-              {toBanglaNumber('05')}
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2 text-cyan-600 dark:text-cyan-400 font-bold text-xs sm:text-sm uppercase tracking-wider">
-                <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>{lang === 'bn' ? 'ধাপ ৫: হটস্পট ম্যাপ ও প্রশাসনিক প্রতিকার' : 'Stage 5: Heatmap Intelligence & Accountability'}</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                {lang === 'bn'
-                  ? 'মানচিত্রের তথ্য ও দায়িত্বপ্রাপ্ত কর্মকর্তার ডিরেক্টরি'
-                  : 'Geospatial Corruption Intelligence & Civic Action'}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'সারাদেশের হটস্পট মানচিত্রে কোন জেলায় কোন দপ্তরে সবচেয়ে বেশি অনিয়ম তা স্পষ্টভাবে ফুটে ওঠে। পাশাপাশি পাবলিক ডিরেক্টরি থেকে সংশ্লিষ্ট কর্মকর্তার সরকারি নম্বরে যোগাযোগ বা সংশ্লিষ্ট কর্তৃপক্ষে প্রতিকার চাওয়া যায়।'
-                  : 'Incident metrics aggregate onto the 64-district Interactive Heatmap, pinpointing systemic choke-points while linking citizens directly to official public contact points.'}
-              </p>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Frequently Asked Questions (FAQ) for Civic Whistleblowers */}
-        <section className="space-y-6 pt-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center font-bold text-lg">
-              ?
-            </div>
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                {lang === 'bn' ? 'সাধারণ জিজ্ঞাসা ও আইনি সুরক্ষা (FAQ)' : 'Frequently Asked Questions & Citizen Safety'}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-sans mt-0.5">
-                {lang === 'bn'
-                  ? 'বেনামে অভিযোগ দায়ের, আইনি সুরক্ষা ও প্ল্যাটফর্মের কার্যপদ্ধতি সংক্রান্ত গুরুত্বপূর্ণ প্রশ্নোত্তর'
-                  : 'Key answers on anonymous whistleblowing, legal safety, and civic transparency in Bangladesh.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-6 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 space-y-3 shadow-xs">
-              <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0" />
-                {lang === 'bn'
-                  ? 'সরকারি অফিসে ঘুষ দাবি বা হয়রানি করলে কীভাবে অভিযোগ করবেন?'
-                  : 'What to do if an official demands a bribe or harasses you?'}
-              </h4>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'সঠিক (Shothik) প্ল্যাটফর্মে কোনো প্রকার ব্যক্তিগত পরিচয়, ফোন নম্বর বা অ্যাকাউন্ট তৈরি করা ছাড়াই সম্পূর্ণ বেনামে অভিযোগ দায়ের করা যায়। সংশ্লিষ্ট দপ্তর, জেলা ও থানা নির্বাচন করে ঘটনার বিবরণ লিখে দাখিল করলেই তা জনস্বার্থে উন্মুক্ত খতিয়ানে অন্তর্ভুক্ত হয়।'
-                  : 'Citizens can report extortion, bribery, or delays completely anonymously on Shothik without creating accounts or providing phone numbers. Select your division, district, upazila, and department to file the incident.'}
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 space-y-3 shadow-xs">
-              <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                {lang === 'bn'
-                  ? 'সঠিক প্ল্যাটফর্মে অভিযোগ করলে কি আমার পরিচয় সম্পূর্ণ গোপন থাকবে?'
-                  : 'Will my identity remain 100% anonymous?'}
-              </h4>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'হ্যাঁ, শতভাগ গোপন থাকবে। সঠিক প্ল্যাটফর্মে কঠোরভাবে জিরো আইপি লগিং (Zero IP Logging) নীতি বাস্তবায়িত। আমাদের সিস্টেমে কোনো ব্যবহারকারীর আইপি অ্যাড্রেস, ব্রাউজার ফিঙ্গারপ্রিন্ট বা ট্র্যাকিং কুকি সংরক্ষণ করা হয় না।'
-                  : 'Yes, absolutely. Shothik operates under an uncompromising Zero IP Logging policy. Our servers do not capture user IP addresses, browser fingerprints, or telemetry. Reports cannot be traced back to you.'}
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 space-y-3 shadow-xs">
-              <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-                {lang === 'bn'
-                  ? 'কোন কোন সরকারি দপ্তরের বিরুদ্ধে অভিযোগ দাখিল করা যায়?'
-                  : 'Which public offices and departments can be reported?'}
-              </h4>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'বিআরটিএ (BRTA), পাসপোর্ট অধিদপ্তর, ভূমি অফিস ও এসি ল্যান্ড, থানা ও পুলিশ প্রশাসন, স্বাস্থ্য সেবা ও সরকারি হাসপাতাল, সিটি কর্পোরেশন ও পৌরসভা, শিক্ষা বোর্ড, বিদ্যুৎ ও তিতাস গ্যাস সহ বাংলাদেশের যেকোনো সরকারি ও সেবাধর্মী প্রতিষ্ঠানের অনিয়মের বিরুদ্ধে অভিযোগ দাখিল করা যাবে।'
-                  : 'BRTA, Passport Authority, Land Records & AC Land offices, Police stations, Public Healthcare facilities, City Corporations, Power/Electricity utilities, and any public administrative sector in Bangladesh.'}
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white dark:bg-[#121824] border border-slate-200 dark:border-white/10 space-y-3 shadow-xs">
-              <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0" />
-                {lang === 'bn'
-                  ? 'সঠিক প্ল্যাটফর্মের আইনি ভিত্তি ও নাগরিকের অধিকার কী?'
-                  : 'What is the legal framework behind Shothik?'}
-              </h4>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                {lang === 'bn'
-                  ? 'বাংলাদেশের সংবিধানের ৩৯ অনুচ্ছেদ (চিন্তা ও মত প্রকাশের স্বাধীনতা), তথ্য অধিকার আইন ২০০৯ এবং জনস্বার্থ-সংশ্লিষ্ট তথ্য প্রকাশ (সুরক্ষা) আইন ২০১১ এর নির্দেশনানুযায়ী নাগরিক স্বচ্ছতা ও দুর্নীতি দমনে এই প্ল্যাটফর্ম স্বাধীনভাবে কাজ করে।'
-                  : 'Article 39 of the Constitution of Bangladesh, the Right to Information (RTI) Act 2009, and the Public Interest Information Disclosure (Whistleblower Protection) Act 2011 empower citizens to document and disclose institutional maladministration.'}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Call to action */}
-        <div className="p-8 sm:p-12 rounded-2xl bg-slate-900 dark:bg-[#121824] text-white border border-slate-800 dark:border-white/10 text-center space-y-4 shadow-xl">
-          <h3 className="text-2xl sm:text-3xl font-bold font-siliguri">
-            {lang === 'bn' ? 'আপনি কি কোনো প্রাতিষ্ঠানিক অনিয়মের সম্মুখীন হয়েছেন?' : 'Have you witnessed an institutional abuse or civic issue?'}
-          </h3>
-          <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto font-sans leading-relaxed">
-            {lang === 'bn'
-              ? 'ভয়হীনভাবে সত্য প্রকাশ করুন। আপনার পরিচয় আমাদের সিস্টেমে কখনোই প্রকাশ করা সম্ভব নয়।'
-              : 'Voice the truth anonymously. Your identity cannot be deanonymized in our architecture.'}
+          <h1>{title}</h1>
+          <p>
+            {say(
+              'অভিযোগ জমা দেওয়া থেকে শুরু করে প্রকাশিত তথ্য দেখা পর্যন্ত।',
+              'From your first report to exploring the public map.',
+            )}
           </p>
-          <div className="pt-3">
-            <Link
-              href="/report"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-red-600 bg-linear-to-r from-red-500 to-rose-600 text-white font-bold text-base sm:text-lg shadow-lg shadow-red-500/30 hover:scale-105 active:scale-95 transition-all"
-            >
-              <span>{lang === 'bn' ? 'বেনামে অভিযোগ দায়ের করুন' : 'File an Anonymous Report'}</span>
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-          </div>
         </div>
-
+        <div className="readingGrid">
+          <ol>
+            {steps.map(({ icon: Icon, title, body }, i) => (
+              <li key={i}>
+                <Icon size={25} />
+                <div>
+                  <h2>
+                    {toBanglaNumber(i + 1)}. {title}
+                  </h2>
+                  <p>{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <aside>
+            <h2>{say('সাধারণ প্রশ্ন', 'Common questions')}</h2>
+            {questions.map(([q, a], i) => (
+              <details key={i}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+                {i > 0 && (
+                  <Link href={['', '/privacy', '/directory', '/legal'][i]}>
+                    {say('আরও জানুন', 'Learn more')} ↗
+                  </Link>
+                )}
+              </details>
+            ))}
+            <Link className="cta" href="/report">
+              {say('অভিযোগ করুন', 'File a report')}
+              <ArrowRight size={16} />
+            </Link>
+          </aside>
+        </div>
       </main>
-    </div>
+    </>
   );
 }

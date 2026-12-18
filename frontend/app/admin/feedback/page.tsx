@@ -1,23 +1,16 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  MessageSquareHeart,
   Star,
   CheckCircle2,
   XCircle,
-  Clock,
-  Filter,
   Search,
   RefreshCw,
-  ThumbsUp,
-  MessageCircle,
-  Sparkles,
 } from 'lucide-react';
 import { useAdminAuth } from '@/lib/admin-context';
 import { api } from '@/lib/api';
-import { Feedback } from '@/types';
 import { StatusDot } from '@/components/admin/StatusDot';
 import { Button } from '@/components/ui/Button';
 import { formatIncidentDateTime } from '@/lib/date-utils';
@@ -45,12 +38,12 @@ export default function AdminFeedbackPage() {
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       api.updateFeedbackStatus(id, status, adminToken),
-    onSuccess: (data) => {
+    onSuccess: () => {
       showToast('Citizen feedback status updated', 'success');
       queryClient.invalidateQueries({ queryKey: ['admin-feedback-list'] });
       refreshCounters();
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       showToast(err.message || 'Failed to update feedback status', 'error');
     },
   });
@@ -83,14 +76,12 @@ export default function AdminFeedbackPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2 flex-wrap">
-            <span>Citizen Feedback & Reviews</span>
+            <span>Community feedback</span>
             <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold border border-zinc-200 dark:border-zinc-700">
               {totalCount} Total
             </span>
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Moderate public testimonials, suggestions, and service satisfaction reviews.
-          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Choose which comments to publish or decline.</p>
         </div>
 
         <Button
@@ -167,7 +158,7 @@ export default function AdminFeedbackPage() {
             aria-label="Filter feedback by moderation status"
             title="Filter feedback by moderation status"
             value={statusFilter}
-            onChange={(e: any) => setStatusFilter(e.target.value)}
+            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
             className="w-full sm:w-36 px-2.5 py-2 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-900 dark:text-zinc-100 font-mono min-h-[40px]"
           >
             <option value="ALL">All Status</option>
@@ -182,7 +173,7 @@ export default function AdminFeedbackPage() {
             aria-label="Filter feedback by star rating"
             title="Filter feedback by star rating"
             value={ratingFilter}
-            onChange={(e: any) =>
+            onChange={(e) =>
               setRatingFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
             }
             className="w-full sm:w-36 px-2.5 py-2 text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg text-zinc-900 dark:text-zinc-100 font-mono min-h-[40px]"
@@ -229,7 +220,7 @@ export default function AdminFeedbackPage() {
                 </div>
 
                 <p className="text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed font-sans">
-                  "{item.message}"
+                  “{item.message}”
                 </p>
               </div>
 
