@@ -1,0 +1,3 @@
+# Shothik
+
+Civic reporting platform.
