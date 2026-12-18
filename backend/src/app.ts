@@ -55,6 +55,9 @@ import { createStatsRouter } from './routes/stats.routes.js';
 export function createApp(): Application {
   const app = express();
 
+  // Trust Vercel / Cloudflare reverse proxy headers (required by express-rate-limit v7)
+  app.set('trust proxy', 1);
+
   // ─── Security headers ──────────────────────────────────────────────────────
   app.use(helmet());
 
